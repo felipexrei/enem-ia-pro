@@ -1,14 +1,18 @@
-# Versão Mobile — Android (.APK) e iOS (iPhone / iPad)
+# ENEM IA PRO Beta 2.2 — Mobile 100% Python (Sem HTML)
 
-Todos os arquivos voltados para celular ficam centralizados nesta pasta `mobile/`:
+O aplicativo mobile agora roda **100% em Python nativo (Kivy + SQLite + voz nativa)**, sem WebView nem HTML:
 
-## 1. Android (`mobile/android/`)
-- **Via GitHub Actions (Automático)**: o workflow `.github/workflows/build_all.yml` compila o **APK** usando Capacitor + Gradle e disponibiliza `ENEM_IA_PRO-Android-APK` nos Artifacts.
-- **Via Buildozer**: os arquivos `mobile/android/buildozer.spec` e `mobile/android/main.py` também estão prontos para empacotamento nativo Python/Kivy.
+## Android (APK Python + Buildozer)
+- **Arquivo principal:** `mobile/android/main.py` (importa `enem_core.py` e `db.py`).
+- **Voz da IA no celular:** usa o motor nativo **`android.speech.tts.TextToSpeech`** via `pyjnius` (`Locale("pt", "BR")`) — funciona offline e com fala automática ao responder questões, corrigir redações ou perguntar ao Professor IA — com fallback em `plyer.tts`.
+- **Compilar localmente no Linux/WSL:**
+```bash
+cp enem_core.py db.py mobile/android/
+cp static/icon.png mobile/android/icon.png
+cd mobile/android
+buildozer -v android debug
+```
+O `.apk` é gerado automaticamente pelo GitHub Actions no artifact **`Mobile-Android-APK`**.
 
-## 2. iOS (`mobile/ios/`)
-- **Via GitHub Actions / Mac (Xcode + Capacitor)**:
-  1. `npx cap add ios` usando a pasta `static/` e a configuração em `mobile/ios/capacitor.config.json`.
-  2. Copie o ícone `static/icon.png` para o `AppIcon` no Xcode e inclua as permissões de `mobile/ios/Info.plist.snippet`.
-  3. O workflow `build-ios` em `.github/workflows/build_all.yml` gera o projeto iOS (`ENEM_IA_PRO-iOS-Project`) em `macos-latest` pronto para assinar e exportar o `.ipa` no Xcode.
-- **Instalação imediata no iPhone (PWA)**: abra o servidor no Safari do iPhone e toque em **Compartilhar -> Adicionar à Tela de Início** para usar com o ícone oficial do ENEM IA PRO.
+## iOS (Xcode via `kivy-ios`)
+- No macOS com Xcode instalado, execute `mobile/ios/build_ios_kivy.sh` para gerar o projeto `.xcodeproj` usando o mesmo `main.py`, `enem_core.py` e `db.py` em Python nativo.

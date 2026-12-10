@@ -187,6 +187,41 @@ class TestEnemCore(unittest.TestCase):
             self.assertEqual(prov, "openai-tts")
 
 
+
+    def test_user_registration_and_login_db(self):
+        with tempfile.TemporaryDirectory() as td:
+            db_file = os.path.join(td, "auth_test.db")
+            enem_db.init_db(db_file)
+
+            ok_reg, res_reg = enem_db.register_user(
+                name="Kaio Teste",
+                email="kaio.login@enem.br",
+                password="segredo123",
+                birth_year=2005,
+                email_verified=True,
+                db_path=db_file,
+            )
+            self.assertTrue(ok_reg)
+            self.assertTrue(res_reg["age_verified_16"])
+
+            ok_dup, _ = enem_db.register_user(
+                name="Kaio Duplicado",
+                email="kaio.login@enem.br",
+                password="outra",
+                birth_year=2005,
+                db_path=db_file,
+            )
+            self.assertFalse(ok_dup)
+
+            ok_bad_pw, _ = enem_db.authenticate_user("kaio.login@enem.br", "errada", db_path=db_file)
+            self.assertFalse(ok_bad_pw)
+
+            ok_login, user_data = enem_db.authenticate_user("kaio.login@enem.br", "segredo123", db_path=db_file)
+            self.assertTrue(ok_login)
+            self.assertEqual(user_data["name"], "Kaio Teste")
+            self.assertTrue(user_data["email_verified"])
+
+
 class TestEnemHTTPServer(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

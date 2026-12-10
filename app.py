@@ -540,6 +540,9 @@ class EnemHandler(BaseHTTPRequestHandler):
         self._send_json({"error": "Endpoint desconhecido"}, 404)
 
 
+ThreadingHTTPServer.allow_reuse_address = True
+
+
 def run_server():
     port = PORT
     server = None

@@ -960,6 +960,9 @@
     window.fetch = async function(input, init) {
       const urlStr = typeof input === 'string' ? input : (input && input.url) || '';
       if (urlStr.startsWith('/api/')) {
+        if (window.location && window.location.protocol === 'file:') {
+          return await _localApiFallback(urlStr, init);
+        }
         try {
           const res = await _origFetch(input, init);
           const ct = res.headers.get('content-type') || '';
