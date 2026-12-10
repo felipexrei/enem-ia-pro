@@ -1,0 +1,2207 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0b1120" />
+  <title>ENEM IA PRO Beta 2.2 — Plataforma Educacional</title>
+  <meta name="description" content="Corrija redações pelas 5 competências do ENEM, resolva questões A/B/C/D, analise fotos e PDFs e ouça explicações com voz neural." />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/png" href="/icon.png" />
+  <link rel="apple-touch-icon" href="/icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+  <style>
+    html, body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #050814 !important;
+      color: #e2e8f0;
+      overflow-x: hidden;
+    }
+    @keyframes hudFadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .tab-panel:not(.hidden) { animation: hudFadeUp 0.28s ease-out both; }
+    .glass-card { transition: border-color 0.2s ease, transform 0.2s ease; }
+    .glass-card {
+      background: rgba(30, 41, 59, 0.78);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+    }
+    .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.5); border-radius: 9999px; }
+
+    /* Suporte multi-dispositivo (iOS notch, Android edge-to-edge, desktop) */
+    body {
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      padding-left: env(safe-area-inset-left, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
+      overflow-x: hidden;
+    }
+    @media (max-width: 768px) {
+      button, .option-btn, input, select, textarea { min-height: 44px; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col md:flex-row">
+
+  <!-- Entry / Login Gate -->
+  <div id="entry-screen" class="fixed inset-0 z-40 bg-slate-950/95 backdrop-blur-md overflow-y-auto flex items-center justify-center p-4">
+    <div class="max-w-3xl w-full glass-card rounded-3xl p-6 sm:p-8 space-y-6 border border-slate-800 shadow-2xl">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-rose-500 to-amber-500 flex items-center justify-center shadow-lg">
+            <i data-lucide="graduation-cap" class="w-6 h-6 text-white"></i>
+          </div>
+          <div>
+            <h1 class="text-xl sm:text-2xl font-extrabold text-white">ENEM IA PRO</h1>
+            <p class="text-xs text-slate-400">Plataforma Educacional · Redação Oficial INEP, Provas, Fotos &amp; Voz Neural</p>
+          </div>
+        </div>
+        <span class="px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Matriz ENEM</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
+        <div class="space-y-3 text-xs text-slate-300">
+          <h2 class="text-base font-bold text-white">Recursos disponíveis:</h2>
+          <ul class="space-y-2">
+            <li class="flex items-center gap-2"><span class="text-emerald-400 font-bold">✓</span> Redação pelas 5 Competências (0–1000) + Análise Linguística</li>
+            <li class="flex items-center gap-2"><span class="text-emerald-400 font-bold">✓</span> Reescrita Inteligente com comparação lado a lado</li>
+            <li class="flex items-center gap-2"><span class="text-emerald-400 font-bold">✓</span> Simulados A/B/C/D + Conferência de Fotos e PDFs</li>
+            <li class="flex items-center gap-2"><span class="text-emerald-400 font-bold">✓</span> Player de Voz Neural com controle completo e telemetria</li>
+            <li class="flex items-center gap-2"><span class="text-emerald-400 font-bold">✓</span> Histórico individual separado por estudante</li>
+          </ul>
+        </div>
+
+        <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 space-y-3">
+          <h3 class="text-sm font-bold text-white">Entrar na Plataforma</h3>
+          <form id="entry-login-form" class="space-y-3 text-xs">
+            <div>
+              <label for="entry-name" class="block font-semibold text-slate-300 mb-1">Seu Nome</label>
+              <input id="entry-name" required type="text" placeholder="Ex: Maria Clara" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+            </div>
+            <div>
+              <label for="entry-email" class="block font-semibold text-slate-300 mb-1">Seu E-mail</label>
+              <div class="flex gap-2">
+                <input id="entry-email" required type="email" placeholder="maria@email.com" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+                <button type="button" id="entry-send-code-btn" class="px-3 py-2 rounded-xl bg-indigo-600/30 hover:bg-indigo-600/50 text-indigo-200 border border-indigo-500/40 font-bold whitespace-nowrap">Enviar Código</button>
+              </div>
+            </div>
+            <div>
+              <label for="entry-email-code" class="block font-semibold text-slate-300 mb-1">Código de Verificação do E-mail</label>
+              <input id="entry-email-code" required type="text" maxlength="6" placeholder="6 dígitos" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+            </div>
+            <label class="flex items-start gap-2 text-[11px] text-slate-400 cursor-pointer">
+              <input id="entry-lgpd-consent" type="checkbox" required class="mt-0.5 rounded border-slate-600 bg-slate-950 text-rose-500" />
+              <span>Li os <a href="/termos" target="_blank" class="text-cyan-400 underline">Termos de Uso</a> e a <a href="/privacidade" target="_blank" class="text-cyan-400 underline">Política de Privacidade</a>. Se menor de 18 anos, confirmo autorização do responsável legal (Art. 14, LGPD).</span>
+            </label>
+            <p class="text-[10px] text-slate-500">Uso dos dados: nome e e-mail servem apenas para separar seu histórico de questões e redações.</p>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-rose-500 to-amber-500 hover:opacity-95 text-white font-bold transition">
+              Entrar e Salvar Meu Progresso
+            </button>
+            <button type="button" id="entry-guest-btn" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold transition">
+              Entrar como Visitante (somente nesta sessão)
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <!-- Sidebar -->
+  <aside class="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 bg-slate-950 border-r border-slate-800/80 z-30">
+    <div class="p-5 border-b border-slate-800/80 flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-500 to-amber-500 flex items-center justify-center shadow-lg">
+        <i data-lucide="graduation-cap" class="w-5 h-5 text-white"></i>
+      </div>
+      <div>
+        <h1 class="font-extrabold text-base tracking-tight text-white">ENEM IA PRO</h1>
+        <p class="text-[11px] text-amber-300 font-semibold">Versão Beta 2.2</p>
+      </div>
+    </div>
+
+    <nav class="flex-1 p-3 space-y-1.5" aria-label="Navegação Principal">
+      <button type="button" data-tab="redacao" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all bg-rose-500/15 text-rose-400 border border-rose-500/30">
+        <i data-lucide="pen-tool" class="w-4 h-4"></i>
+        <span>Corretor de Redação</span>
+      </button>
+      <button type="button" data-tab="simulado" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-400 hover:text-white hover:bg-slate-800/60">
+        <i data-lucide="check-square" class="w-4 h-4"></i>
+        <span>Provas &amp; Questões</span>
+      </button>
+      <button type="button" data-tab="arquivos" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-400 hover:text-white hover:bg-slate-800/60">
+        <i data-lucide="file-image" class="w-4 h-4"></i>
+        <span>Foto &amp; PDF da Prova</span>
+      </button>
+      <button type="button" data-tab="chat" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-400 hover:text-white hover:bg-slate-800/60">
+        <i data-lucide="message-square" class="w-4 h-4"></i>
+        <span>Professor IA (Chat)</span>
+      </button>
+      <button type="button" data-tab="desempenho" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-400 hover:text-white hover:bg-slate-800/60">
+        <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+        <span>Desempenho &amp; Histórico</span>
+      </button>
+    </nav>
+
+    <div class="p-4 border-t border-slate-800/80 space-y-2.5">
+      <div class="rounded-xl bg-slate-900/90 p-3 border border-slate-800 space-y-1">
+        <div class="flex items-center justify-between text-xs text-slate-400">
+          <span>Aproveitamento Provas</span>
+          <span id="sidebar-accuracy" class="font-bold text-emerald-400">0%</span>
+        </div>
+        <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+          <div id="sidebar-accuracy-bar" class="h-full bg-gradient-to-r from-rose-500 to-emerald-400 transition-all" style="width: 0%"></div>
+        </div>
+      </div>
+      <button type="button" id="open-feedback-desktop" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-medium bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border border-indigo-500/30 transition">
+        <i data-lucide="life-buoy" class="w-3.5 h-3.5"></i>
+        <span>Feedback &amp; Novidades</span>
+      </button>
+      <button type="button" id="open-legal-desktop" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-medium bg-slate-900 hover:bg-slate-800 text-cyan-300 border border-slate-800 transition">
+        <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+        <span>Privacidade, Termos &amp; Conta</span>
+      </button>
+      <button type="button" id="open-settings-desktop" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-medium bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition">
+        <i data-lucide="settings" class="w-3.5 h-3.5"></i>
+        <span>Configurar IA &amp; Chaves</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="flex-1 md:pl-64 flex flex-col min-h-screen pb-24 md:pb-8">
+
+    <!-- Top Header + Modern Audio Player Bar -->
+    <header class="sticky top-0 z-20 bg-slate-950/95 backdrop-blur-md border-b border-slate-800/80 px-4 py-2.5 space-y-2">
+      <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 md:hidden">
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-rose-500 to-amber-500 flex items-center justify-center">
+            <i data-lucide="graduation-cap" class="w-4 h-4 text-white"></i>
+          </div>
+          <span class="font-extrabold text-sm text-white">ENEM IA PRO</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 ml-auto">
+          <!-- Tone Toggle (Didático vs Direto — ambos respeitosos) -->
+          <button type="button" id="toggle-tone-btn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition bg-indigo-500/20 text-indigo-300 border border-indigo-500/40">
+            <span id="tone-emoji">🎓</span>
+            <span id="tone-label">Modo: Calmo</span>
+          </button>
+
+          <!-- Voice Select -->
+          <select id="topbar-voice-select" aria-label="Selecionar Voz" class="bg-slate-900 text-slate-200 text-xs rounded-full px-3 py-1.5 border border-slate-700 focus:outline-none">
+            <option value="fem-francisca">👩 Francisca (Feminina Natural)</option>
+            <option value="fem-suave">👩 Francisca (Feminina Suave)</option>
+            <option value="neutra-edu">⚖️ Neutra Educacional</option>
+            <option value="masc-antonio">👨 Antonio (Masculina Natural)</option>
+            <option value="masc-grave">👨 Antonio (Masculina Grave)</option>
+          </select>
+
+          <!-- Speed & Auto Speak (ON by default) -->
+          <select id="player-speed-select" aria-label="Velocidade da Voz" class="bg-slate-900 border border-slate-700 rounded-full px-2.5 py-1.5 text-xs font-bold text-amber-300">
+            <option value="0.75">0.75x</option>
+            <option value="0.90">0.90x</option>
+            <option value="1.00" selected>1.00x</option>
+            <option value="1.10">1.10x</option>
+            <option value="1.25">1.25x</option>
+            <option value="1.50">1.50x</option>
+          </select>
+          <button type="button" id="toggle-autospeak-btn" class="flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 transition">
+            <i data-lucide="volume-2" class="w-3.5 h-3.5 text-emerald-400"></i>
+            <span id="autospeak-label">Auto-Áudio: ON</span>
+          </button>
+          <button type="button" id="quick-stop-voice-btn" class="hidden flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-bold bg-rose-600/80 hover:bg-rose-600 text-white transition">
+            <span>🔇 Parar Voz</span>
+          </button>
+
+          <!-- User Account -->
+          <button type="button" id="open-login-btn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 transition">
+            <i data-lucide="user" class="w-3.5 h-3.5 text-amber-400"></i>
+            <span id="header-user-label">Entrar</span>
+          </button>
+
+          <button type="button" id="open-settings-mobile" class="md:hidden p-1.5 rounded-full bg-slate-900 border border-slate-700 text-slate-300">
+            <i data-lucide="settings" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-5xl w-full mx-auto p-4 sm:p-6 space-y-6">
+
+      <!-- TAB 1: CORRETOR DE REDAÇÃO AVANÇADO -->
+      <section id="tab-redacao" class="tab-panel space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white">Corretor de Redação ENEM (Matriz Oficial INEP)</h2>
+            <p class="text-xs sm:text-sm text-slate-400">Avaliação pelas 5 competências (0–1000), análise linguística completa e reescrita inteligente.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="shuffle-themes-btn" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border border-indigo-500/30 transition">🎲 Sortear Temas</button>
+            <button type="button" id="load-sample-essay-btn" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">📄 Carregar Exemplo</button>
+          </div>
+        </div>
+
+        <!-- Editor Box -->
+        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="essay-theme" class="block text-xs font-semibold text-slate-400 mb-1">Tema da Redação</label>
+              <select id="essay-theme" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-rose-500">
+                <option value="Desafios para a valorização da educação pública no Brasil">Desafios para a valorização da educação pública no Brasil</option>
+                <option value="Invisibilidade do trabalho de cuidado realizado pela mulher">Invisibilidade do trabalho de cuidado realizado pela mulher</option>
+                <option value="Impactos da inteligência artificial no mercado de trabalho brasileiro">Impactos da inteligência artificial no mercado de trabalho brasileiro</option>
+                <option value="Caminhos para combater a intolerância religiosa no Brasil">Caminhos para combater a intolerância religiosa no Brasil</option>
+              </select>
+            </div>
+            <div>
+              <label for="essay-title" class="block text-xs font-semibold text-slate-400 mb-1">Título (opcional no ENEM)</label>
+              <input id="essay-title" type="text" placeholder="Ex: Educação como pilar da cidadania" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+            </div>
+          </div>
+
+          <!-- Paper Photo Upload -->
+          <div class="p-3 rounded-xl bg-slate-900/90 border border-dashed border-slate-700 flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs">
+              <p class="font-bold text-amber-300">Escreveu no papel? Envie a foto da folha</p>
+              <p class="text-[11px] text-slate-400" id="essay-photo-name">Nenhuma foto selecionada</p>
+            </div>
+            <label for="essay-photo-input" class="cursor-pointer px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 text-xs font-bold transition">📷 Foto da Folha</label>
+            <input id="essay-photo-input" type="file" accept="image/*" class="hidden" />
+          </div>
+          <img id="essay-photo-preview" alt="Prévia da redação manuscrita" class="hidden max-h-48 w-full object-contain rounded-xl bg-slate-950 border border-slate-800" />
+
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="essay-input" class="text-xs font-semibold text-slate-400">Texto dissertativo-argumentativo</label>
+              <span id="essay-stats" class="text-[11px] text-slate-400">0 palavras · 0 parágrafos</span>
+            </div>
+            <textarea id="essay-input" rows="10" placeholder="Digite ou cole sua redação aqui..." class="w-full bg-slate-950/85 border border-slate-700/80 rounded-xl p-3.5 text-sm leading-relaxed text-slate-100 focus:outline-none focus:border-rose-500 custom-scrollbar"></textarea>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <button type="button" id="clear-essay-btn" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 transition">Limpar</button>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="improve-essay-btn" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white transition flex items-center gap-1.5">
+                <i data-lucide="wand-2" class="w-4 h-4"></i>
+                <span>MELHORAR MINHA REDAÇÃO</span>
+              </button>
+              <button type="button" id="analyze-essay-btn" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-rose-500 to-amber-500 hover:opacity-95 text-white shadow-lg transition flex items-center gap-2">
+                <i data-lucide="sparkles" class="w-4 h-4"></i>
+                <span>Corrigir Redação</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Essay Results Dashboard -->
+        <div id="essay-result-panel" class="hidden space-y-5">
+          <!-- Top Summary Card -->
+          <div class="glass-card rounded-2xl p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
+              <div class="flex items-baseline gap-3">
+                <span id="essay-total-score" class="text-4xl font-black text-white">0</span>
+                <span class="text-sm text-slate-400">/ 1000</span>
+                <span id="essay-level-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">Nível</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="speak-essay-summary-btn" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition flex items-center gap-1.5">
+                  <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+                  <span>Resumo Falado</span>
+                </button>
+                <button type="button" id="speak-essay-full-btn" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white transition flex items-center gap-1.5">
+                  <i data-lucide="headphones" class="w-3.5 h-3.5"></i>
+                  <span>Análise Completa</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+              <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800">
+                <span class="text-slate-400 block">Palavras</span>
+                <strong id="essay-res-words" class="text-base text-white">0</strong>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800">
+                <span class="text-slate-400 block">Parágrafos</span>
+                <strong id="essay-res-paras" class="text-base text-white">0</strong>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 col-span-2">
+                <span class="text-slate-400 block">Aviso Importante</span>
+                <span class="text-[11px] text-amber-300">Estimativa gerada pela IA para estudo (não substitui a banca oficial do INEP).</span>
+              </div>
+            </div>
+
+            <p id="essay-ai-comment" class="text-xs sm:text-sm leading-relaxed text-slate-200"></p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+              <div class="p-3.5 rounded-xl bg-emerald-950/25 border border-emerald-500/30 space-y-1.5">
+                <h4 class="font-bold text-emerald-300">Principais Pontos Fortes</h4>
+                <ul id="essay-strengths-list" class="list-disc pl-4 space-y-1 text-slate-200"></ul>
+              </div>
+              <div class="p-3.5 rounded-xl bg-amber-950/25 border border-amber-500/30 space-y-1.5">
+                <h4 class="font-bold text-amber-300">Principais Pontos a Melhorar</h4>
+                <ul id="essay-weaknesses-list" class="list-disc pl-4 space-y-1 text-slate-200"></ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5 Competency Cards -->
+          <div id="essay-competencies-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+          <!-- ANÁLISE LINGUÍSTICA DA REDAÇÃO -->
+          <div class="glass-card rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-extrabold uppercase tracking-wider text-rose-400 flex items-center gap-2">
+                <i data-lucide="search-check" class="w-4 h-4"></i>
+                <span>ANÁLISE LINGUÍSTICA DA REDAÇÃO</span>
+              </h3>
+              <span id="essay-errors-count" class="text-xs text-slate-400">0 apontamentos</span>
+            </div>
+            <p class="text-xs text-slate-400">Clique em qualquer erro abaixo para abrir a explicação didática e a regra gramatical.</p>
+            <div id="essay-errors-list" class="space-y-2.5"></div>
+          </div>
+
+          <!-- Evolução -->
+          <div class="glass-card rounded-2xl p-5 space-y-2">
+            <h3 class="text-sm font-bold text-white">Plano de Evolução para Aumentar sua Nota</h3>
+            <ul id="essay-evolution-list" class="list-disc pl-5 text-xs text-slate-300 space-y-1"></ul>
+          </div>
+        </div>
+
+        <!-- MELHORAR MINHA REDAÇÃO (Side-by-Side Comparison) -->
+        <div id="essay-improve-panel" class="hidden glass-card rounded-2xl p-5 space-y-4 border border-indigo-500/40">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+            <div>
+              <h3 class="text-sm font-extrabold text-indigo-300">MELHORAR MINHA REDAÇÃO — Comparação</h3>
+              <p class="text-[11px] text-slate-400">Seu texto original nunca é substituído automaticamente. Compare e decida se deseja aplicar.</p>
+            </div>
+            <button type="button" id="apply-improved-btn" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition">Aplicar no Meu Editor</button>
+          </div>
+          <ul id="improve-notes-list" class="list-disc pl-5 text-xs text-indigo-200 space-y-1"></ul>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-3.5 rounded-xl bg-slate-950/90 border border-slate-800 space-y-1.5">
+              <span class="font-bold text-slate-400 uppercase text-[10px]">Texto Original</span>
+              <p id="improve-original-text" class="whitespace-pre-wrap leading-relaxed text-slate-300"></p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-emerald-950/20 border border-emerald-500/30 space-y-1.5">
+              <span class="font-bold text-emerald-400 uppercase text-[10px]">Sugestão Revisada</span>
+              <p id="improve-revised-text" class="whitespace-pre-wrap leading-relaxed text-slate-100"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: PROVAS & QUESTÕES -->
+      <section id="tab-simulado" class="tab-panel hidden space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white">Provas &amp; Simulado ENEM</h2>
+            <p class="text-xs sm:text-sm text-slate-400">Marque A, B, C ou D para correção comentada e registro no seu desempenho.</p>
+          </div>
+          <button type="button" id="open-add-question-btn" class="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white transition">+ Adicionar Questão</button>
+        </div>
+
+        <div id="subject-filters" class="flex items-center gap-2 overflow-x-auto pb-2 custom-scrollbar">
+          <button type="button" data-subject="Todas" class="subject-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-950">Todas</button>
+          <button type="button" data-subject="Matemática" class="subject-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-800/80 text-slate-300">Matemática</button>
+          <button type="button" data-subject="Física" class="subject-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-800/80 text-slate-300">Física</button>
+          <button type="button" data-subject="História" class="subject-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-800/80 text-slate-300">História</button>
+          <button type="button" data-subject="Geografia" class="subject-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-800/80 text-slate-300">Geografia</button>
+          <button type="button" data-subject="Biologia" class="subject-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-800/80 text-slate-300">Biologia</button>
+          <button type="button" data-subject="Português" class="subject-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-800/80 text-slate-300">Português</button>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5 sm:p-6 space-y-5">
+          <div class="flex items-center justify-between text-xs">
+            <span id="q-subject-badge" class="px-2.5 py-1 rounded-lg font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">Matemática</span>
+            <span id="q-counter" class="text-slate-400">Questão 1 de 12</span>
+          </div>
+          <p id="q-text" class="text-sm sm:text-base leading-relaxed text-slate-100 font-medium"></p>
+          <div id="q-options" class="grid grid-cols-1 gap-2.5"></div>
+          <div id="q-hint-box" class="hidden rounded-xl bg-amber-500/10 border border-amber-500/30 p-3 text-xs text-amber-200 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-amber-300">💡 Cola Rápida / Dica</span>
+              <button type="button" id="reveal-cola-btn" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 font-bold text-[11px]">Mostrar Alternativa Provável</button>
+            </div>
+            <p id="q-hint-text" class="leading-relaxed"></p>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-800">
+            <div class="flex items-center gap-2">
+              <button type="button" id="prev-q-btn" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200">Anterior</button>
+              <button type="button" id="next-q-btn" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200">Próxima</button>
+              <span id="q-selected-status" class="text-[11px] text-slate-400 hidden sm:inline">Escolha A, B, C ou D</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" id="hint-q-btn" class="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 transition">Ver Cola / Dica</button>
+              <button type="button" id="check-q-btn" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-rose-500 to-amber-500 hover:opacity-95 text-white shadow-lg shadow-rose-500/20 transition">Responder Questão</button>
+            </div>
+          </div>
+          <div id="q-feedback" class="hidden rounded-2xl p-4 space-y-3 border">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span id="q-feedback-badge" class="px-2.5 py-1 rounded-lg text-xs font-extrabold"></span>
+              <div class="flex gap-2">
+                <button type="button" id="speak-q-feedback-btn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-white">Ouvir Explicação</button>
+                <button type="button" id="ask-about-q-btn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white">Perguntar ao Professor</button>
+              </div>
+            </div>
+            <p id="q-feedback-text" class="text-sm leading-relaxed text-slate-200"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: FOTO & PDF COM ETAPA DE CONFERÊNCIA -->
+      <section id="tab-arquivos" class="tab-panel hidden space-y-5">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-white">Análise de Foto &amp; PDF da Prova</h2>
+          <p class="text-xs sm:text-sm text-slate-400">1) Envie a foto ou PDF → 2) Confira o texto extraído → 3) Corrija com o Professor IA.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-6 space-y-4">
+            <label for="exam-file-input" class="glass-card rounded-2xl p-6 border-2 border-dashed border-slate-700 hover:border-rose-500/70 transition cursor-pointer flex flex-col items-center justify-center text-center space-y-2">
+              <i data-lucide="upload-cloud" class="w-8 h-8 text-rose-400"></i>
+              <p class="text-sm font-bold text-white">Enviar Foto (JPG/PNG) ou PDF da Prova</p>
+              <input id="exam-file-input" type="file" accept="image/*,application/pdf" class="hidden" />
+            </label>
+
+            <div id="exam-preview-box" class="hidden glass-card rounded-2xl p-4 space-y-3">
+              <div class="flex items-center justify-between text-xs">
+                <span id="exam-file-name" class="font-bold text-emerald-400 truncate"></span>
+                <button type="button" id="clear-exam-file-btn" class="text-rose-400 font-semibold">Remover</button>
+              </div>
+              <img id="exam-image-preview" alt="Prévia da prova" class="hidden max-h-56 w-full object-contain rounded-xl bg-slate-950" />
+              <div id="exam-pdf-controls" class="hidden flex items-center justify-between text-xs text-slate-300">
+                <span id="pdf-page-info">Página 1 de 1</span>
+                <div class="flex gap-1.5">
+                  <button type="button" id="pdf-prev-page" class="px-2.5 py-1 rounded-lg bg-slate-800">Anterior</button>
+                  <button type="button" id="pdf-next-page" class="px-2.5 py-1 rounded-lg bg-slate-800">Próxima</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Etapa de Conferência -->
+            <div class="glass-card rounded-2xl p-4 space-y-3">
+              <h3 class="text-xs font-bold text-amber-300 uppercase">Etapa de Conferência do Texto Extraído</h3>
+              <textarea id="file-extracted-text" rows="5" placeholder="O texto extraído aparecerá aqui para você conferir e corrigir eventuais erros de leitura antes de analisar..." class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-xs text-slate-200 custom-scrollbar"></textarea>
+              <div class="grid grid-cols-2 gap-3">
+                <select id="file-subject-select" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+                  <option value="Geral">Detectar Matéria</option>
+                  <option value="Matemática">Matemática</option>
+                  <option value="Física">Física</option>
+                  <option value="História">História</option>
+                  <option value="Geografia">Geografia</option>
+                  <option value="Biologia">Biologia</option>
+                  <option value="Português">Português</option>
+                </select>
+                <select id="file-marked-select" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+                  <option value="Nenhuma">Alternativa que marquei</option>
+                  <option value="A">Marquei A</option>
+                  <option value="B">Marquei B</option>
+                  <option value="C">Marquei C</option>
+                  <option value="D">Marquei D</option>
+                  <option value="E">Marquei E</option>
+                </select>
+              </div>
+              <button type="button" id="analyze-file-btn" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-rose-500 to-amber-500 text-white font-bold text-xs sm:text-sm">Confirmar Texto e Analisar Questão</button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6">
+            <div id="file-analysis-result" class="glass-card rounded-2xl p-5 space-y-3">
+              <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                <h3 class="text-sm font-bold text-white">Correção da Questão Enviada</h3>
+                <button type="button" id="speak-file-result-btn" class="px-3 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold">Ouvir</button>
+              </div>
+              <div id="file-result-text" class="text-xs sm:text-sm leading-relaxed text-slate-300 whitespace-pre-wrap">Envie uma foto ou PDF ao lado e confira o texto para iniciar a análise.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: PROFESSOR IA (CHAT) -->
+      <section id="tab-chat" class="tab-panel hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white">Professor Particular de IA</h2>
+            <p class="text-xs sm:text-sm text-slate-400">Explicações didáticas, fórmulas, resolução passo a passo, exercícios e planos de estudo.</p>
+          </div>
+          <select id="chat-mode-select" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-amber-300 font-semibold">
+            <option value="explicar">Modo: Explicar Conteúdo</option>
+            <option value="passo_a_passo">Modo: Resolver Passo a Passo</option>
+            <option value="formulas">Modo: Ensinar Fórmulas</option>
+            <option value="exercicio">Modo: Gerar Exercício</option>
+            <option value="plano">Modo: Plano de Estudos</option>
+          </select>
+        </div>
+
+        <div class="glass-card rounded-2xl flex flex-col h-[56vh] min-h-[360px]">
+          <div id="chat-messages" class="flex-1 p-4 space-y-4 overflow-y-auto custom-scrollbar"></div>
+          <form id="chat-form" class="p-3 border-t border-slate-800 flex items-center gap-2">
+            <input id="chat-input" type="text" placeholder="Pergunte ao Professor IA..." class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white" />
+            <button type="submit" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-rose-500 to-amber-500 text-white font-bold text-sm">Enviar</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- TAB 5: DESEMPENHO & HISTÓRICO (SEPARADOS) -->
+      <section id="tab-desempenho" class="tab-panel hidden space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white">Desempenho &amp; Histórico do Estudante</h2>
+            <p id="perf-storage-notice" class="text-xs text-slate-400">Estatísticas separadas entre Questões Objetivas e Redações.</p>
+          </div>
+        </div>
+
+        <!-- Objective Questions KPIs -->
+        <div class="space-y-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-300">Questões Objetivas (Provas)</h3>
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="glass-card rounded-2xl p-4"><span class="text-xs text-slate-400">Respondidas</span><p id="kpi-q-total" class="text-2xl font-extrabold text-white mt-1">0</p></div>
+            <div class="glass-card rounded-2xl p-4"><span class="text-xs text-slate-400">Acertos</span><p id="kpi-q-correct" class="text-2xl font-extrabold text-emerald-400 mt-1">0</p></div>
+            <div class="glass-card rounded-2xl p-4"><span class="text-xs text-slate-400">Erros</span><p id="kpi-q-wrong" class="text-2xl font-extrabold text-rose-400 mt-1">0</p></div>
+            <div class="glass-card rounded-2xl p-4"><span class="text-xs text-slate-400">Aproveitamento</span><p id="kpi-q-rate" class="text-2xl font-extrabold text-indigo-300 mt-1">0%</p></div>
+          </div>
+        </div>
+
+        <!-- Essays KPIs -->
+        <div class="space-y-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-amber-300">Redações Corrigidas</h3>
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="glass-card rounded-2xl p-4"><span class="text-xs text-slate-400">Redações Feitas</span><p id="kpi-e-count" class="text-2xl font-extrabold text-white mt-1">0</p></div>
+            <div class="glass-card rounded-2xl p-4"><span class="text-xs text-slate-400">Média Geral</span><p id="kpi-e-avg" class="text-2xl font-extrabold text-amber-400 mt-1">—</p></div>
+            <div class="glass-card rounded-2xl p-4"><span class="text-xs text-slate-400">Última Nota</span><p id="kpi-e-last" class="text-2xl font-extrabold text-emerald-400 mt-1">—</p></div>
+            <div class="glass-card rounded-2xl p-4"><span class="text-xs text-slate-400">Competência Crítica</span><p id="kpi-e-weak-comp" class="text-xl font-extrabold text-rose-400 mt-1">—</p></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-6 glass-card rounded-2xl p-5 space-y-2">
+            <h3 class="text-sm font-bold text-white">Evolução das Redações</h3>
+            <div class="relative h-64"><canvas id="essay-evolution-chart"></canvas></div>
+          </div>
+          <div class="lg:col-span-6 glass-card rounded-2xl p-5 space-y-2">
+            <h3 class="text-sm font-bold text-white">Desempenho por Matéria (Objetivas)</h3>
+            <div class="relative h-64"><canvas id="performance-chart"></canvas></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="glass-card rounded-2xl p-5 space-y-2">
+            <h3 class="text-sm font-bold text-white">Histórico de Redações</h3>
+            <div id="essay-history-list" class="space-y-2 max-h-60 overflow-y-auto custom-scrollbar"></div>
+          </div>
+          <div class="glass-card rounded-2xl p-5 space-y-2">
+            <h3 class="text-sm font-bold text-white">Matérias com Maior Dificuldade &amp; Erros</h3>
+            <div id="mistakes-list" class="space-y-2 max-h-60 overflow-y-auto custom-scrollbar"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Nav -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 bg-slate-950/95 border-t border-slate-800 z-30 flex justify-around py-2 px-1">
+    <button type="button" data-tab="redacao" class="nav-btn-mobile flex flex-col items-center gap-1 text-[10px] font-semibold text-rose-400"><i data-lucide="pen-tool" class="w-4 h-4"></i><span>Redação</span></button>
+    <button type="button" data-tab="simulado" class="nav-btn-mobile flex flex-col items-center gap-1 text-[10px] font-semibold text-slate-400"><i data-lucide="check-square" class="w-4 h-4"></i><span>Provas</span></button>
+    <button type="button" data-tab="arquivos" class="nav-btn-mobile flex flex-col items-center gap-1 text-[10px] font-semibold text-slate-400"><i data-lucide="file-image" class="w-4 h-4"></i><span>Foto/PDF</span></button>
+    <button type="button" data-tab="chat" class="nav-btn-mobile flex flex-col items-center gap-1 text-[10px] font-semibold text-slate-400"><i data-lucide="message-square" class="w-4 h-4"></i><span>Chat</span></button>
+    <button type="button" data-tab="desempenho" class="nav-btn-mobile flex flex-col items-center gap-1 text-[10px] font-semibold text-slate-400"><i data-lucide="bar-chart-3" class="w-4 h-4"></i><span>Notas</span></button>
+  </nav>
+
+  <!-- Competency Full Detail Modal -->
+  <div id="comp-detail-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-2xl max-w-lg w-full p-6 space-y-4 text-xs max-h-[85vh] overflow-y-auto custom-scrollbar">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 id="comp-modal-title" class="font-bold text-base text-white">Competência</h3>
+        <button type="button" id="close-comp-modal" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="comp-modal-body" class="space-y-3 text-slate-200"></div>
+    </div>
+  </div>
+
+  <!-- Central Legal, LGPD & Exclusão de Conta Modal -->
+  <div id="legal-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-2xl max-w-xl w-full p-6 space-y-4 text-xs max-h-[88vh] overflow-y-auto custom-scrollbar border border-cyan-500/30">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="font-bold text-base text-white">Central Legal, LGPD &amp; Minha Conta</h3>
+        <button type="button" id="close-legal-modal" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <div class="space-y-3 text-slate-300 leading-relaxed">
+        <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-1">
+          <h4 class="font-bold text-cyan-300">Documentos Legais (URLs Públicas)</h4>
+          <p>
+            <a href="/termos" target="_blank" class="text-amber-300 underline font-semibold">Termos de Uso</a> ·
+            <a href="/privacidade" target="_blank" class="text-emerald-300 underline font-semibold">Política de Privacidade</a>
+          </p>
+          <p class="text-[11px] text-slate-400">Encarregado (DPO): <strong class="text-white">dpo@enemiapro.com.br</strong> · Canal para direitos do titular (acesso, correção, exclusão, portabilidade e revogação): resposta garantida em até <strong class="text-white">15 dias</strong>.</p>
+        </div>
+
+        <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-1">
+          <h4 class="font-bold text-indigo-300">Permissões e SDKs Declarados</h4>
+          <ul class="list-disc pl-4 space-y-0.5 text-[11px] text-slate-300">
+            <li><strong>Câmera e Galeria:</strong> utilizadas apenas quando você envia foto de prova ou redação.</li>
+            <li><strong>Áudio:</strong> reprodução das explicações faladas em português brasileiro.</li>
+            <li><strong>SDKs / Provedores:</strong> zero SDKs de anúncios. Provedores externos (Gemini, ElevenLabs, OpenAI) só são acionados com chaves configuradas por você no servidor.</li>
+            <li><strong>Menores de 18 anos (Art. 14):</strong> o cadastro exige consentimento específico dos pais ou responsável legal.</li>
+          </ul>
+        </div>
+
+        <div class="p-3 rounded-xl bg-rose-950/25 border border-rose-500/30 space-y-2">
+          <h4 class="font-bold text-rose-300">Seus Direitos: Portabilidade e Exclusão de Conta</h4>
+          <p class="text-[11px] text-slate-300">Você pode baixar todos os seus dados em JSON ou excluir permanentemente sua conta e histórico do aplicativo.</p>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="btn-export-my-data" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 font-bold transition">Exportar Meus Dados (JSON)</button>
+            <button type="button" id="btn-delete-my-account" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold transition">Excluir Minha Conta e Dados</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Age (+16) & Email Verification Modal for Modo Rígido -->
+  <div id="age-verify-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-2xl max-w-md w-full p-6 space-y-4 text-xs border border-rose-500/40">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="font-bold text-base text-white">Ativar Modo Rígido (+16 + E-mail)</h3>
+        <button type="button" id="close-age-modal" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <p class="text-slate-300 leading-relaxed">O <strong>Modo Rígido</strong> exige <strong>16 anos ou mais</strong> e <strong>e-mail verificado</strong>. Crianças e menores de 16 anos usam exclusivamente o <strong>Modo Calmo</strong>.</p>
+      <form id="age-verify-form" class="space-y-3">
+        <div id="rigido-email-box" class="space-y-2 p-3 rounded-xl bg-slate-900/90 border border-slate-800">
+          <span class="block font-bold text-cyan-300">1. Verificação de E-mail</span>
+          <div class="flex gap-2">
+            <input id="rigido-email-input" type="email" placeholder="seu@email.com" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+            <button type="button" id="rigido-send-code-btn" class="px-3 py-2 rounded-xl bg-indigo-600/30 hover:bg-indigo-600/50 text-indigo-200 border border-indigo-500/40 font-bold">Enviar Código</button>
+          </div>
+          <input id="rigido-code-input" type="text" maxlength="6" placeholder="Código de 6 dígitos recebido" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+        </div>
+        <div>
+          <label for="age-birth-input" class="block font-semibold text-slate-300 mb-1">2. Ano de Nascimento (para confirmar idade)</label>
+          <input id="age-birth-input" type="number" min="1920" max="2026" required placeholder="Ex: 2005" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+          <p id="age-year-preview" class="text-[11px] text-slate-400 mt-1">Digite seu ano de nascimento com 4 dígitos.</p>
+        </div>
+        <label class="flex items-start gap-2 text-[11px] text-slate-300 cursor-pointer">
+          <input id="age-16-confirm" type="checkbox" required class="mt-0.5" />
+          <span>Afirmo que tenho <strong>16 anos ou mais</strong> e desejo ativar o Modo Rígido.</span>
+        </label>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold transition">Verificar e Ativar Modo Rígido</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Settings Modal (Secure Server Storage — Keys never stored in browser!) -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-2xl max-w-md w-full p-6 space-y-4 text-xs">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base text-white">Configurações Seguras de IA &amp; Voz</h3>
+        <button type="button" id="close-settings-modal" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <p class="text-[11px] text-emerald-300 bg-emerald-950/30 border border-emerald-500/30 rounded-xl p-2.5">
+        Suas chaves são armazenadas apenas no servidor local (.enem_secrets.json) e nunca ficam expostas no navegador.
+      </p>
+      <div class="space-y-3">
+        <div>
+          <label for="srv-gemini-key" class="block font-semibold text-slate-300 mb-1">Chave Gemini API <span id="status-gemini" class="text-slate-400"></span></label>
+          <input id="srv-gemini-key" type="password" placeholder="Deixe em branco para manter ou cole nova chave" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+        </div>
+        <div>
+          <label for="srv-eleven-key" class="block font-semibold text-slate-300 mb-1">Chave ElevenLabs (Voz Estúdio) <span id="status-eleven" class="text-slate-400"></span></label>
+          <input id="srv-eleven-key" type="password" placeholder="Deixe em branco para manter ou cole nova chave" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+        </div>
+        <div>
+          <label for="srv-openai-key" class="block font-semibold text-slate-300 mb-1">Chave OpenAI TTS (Opcional) <span id="status-openai" class="text-slate-400"></span></label>
+          <input id="srv-openai-key" type="password" placeholder="Deixe em branco para manter ou cole nova chave" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+        </div>
+        <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-cyan-300">Banco de Dados &amp; Envio de E-mail (SMTP)</span>
+            <span id="status-db-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">SQLite: enem_ia_pro.db</span>
+          </div>
+          <p id="status-db-details" class="text-[11px] text-slate-400">Carregando status do banco...</p>
+          <div class="grid grid-cols-3 gap-2">
+            <input id="srv-smtp-host" type="text" placeholder="SMTP Host (ex: smtp.gmail.com)" class="col-span-2 bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-white" />
+            <input id="srv-smtp-port" type="number" placeholder="587" value="587" class="bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-white" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <input id="srv-smtp-user" type="email" placeholder="E-mail remetente SMTP" class="bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-white" />
+            <input id="srv-smtp-pass" type="password" placeholder="Senha de App SMTP" class="bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-white" />
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <button type="button" id="test-voice-settings-btn" class="px-3 py-2.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 border border-cyan-500/40 font-bold">🔊 Testar Voz</button>
+          <button type="button" id="save-settings-btn" class="flex-1 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold">Salvar no Servidor</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Question Modal -->
+  <div id="add-question-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-2xl max-w-lg w-full p-6 space-y-3 text-xs">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base text-white">Adicionar Questão</h3>
+        <button type="button" id="close-add-q-modal" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="add-question-form" class="space-y-2.5">
+        <div class="grid grid-cols-2 gap-2">
+          <select id="new-q-subject" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white">
+            <option value="Matemática">Matemática</option><option value="Física">Física</option><option value="História">História</option><option value="Geografia">Geografia</option><option value="Biologia">Biologia</option><option value="Português">Português</option>
+          </select>
+          <select id="new-q-correct" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white">
+            <option value="A">Gabarito A</option><option value="B">Gabarito B</option><option value="C">Gabarito C</option><option value="D">Gabarito D</option>
+          </select>
+        </div>
+        <textarea id="new-q-text" required rows="3" placeholder="Enunciado..." class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-white"></textarea>
+        <div class="grid grid-cols-2 gap-2">
+          <input id="new-q-opt-a" required placeholder="Alternativa A" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+          <input id="new-q-opt-b" required placeholder="Alternativa B" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+          <input id="new-q-opt-c" required placeholder="Alternativa C" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+          <input id="new-q-opt-d" required placeholder="Alternativa D" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+        </div>
+        <input id="new-q-exp" placeholder="Explicação..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white font-bold">Salvar Questão</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Login / Account Modal -->
+  <div id="login-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-2xl max-w-sm w-full p-6 space-y-4 text-xs">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base text-white">Conta do Estudante</h3>
+        <button type="button" id="close-login-modal" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="account-info-box" class="space-y-2 text-slate-300"></div>
+      <button type="button" id="logout-btn" class="w-full py-2 rounded-xl bg-rose-600/20 text-rose-300 border border-rose-500/30 font-bold">Trocar Conta / Sair</button>
+    </div>
+  </div>
+
+  <!-- Feedback Modal -->
+  <div id="feedback-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-2xl max-w-md w-full p-6 space-y-4 text-xs">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base text-white">Feedback &amp; Novidades</h3>
+        <button type="button" id="close-feedback-modal" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="feedback-form" class="space-y-2.5">
+        <textarea id="feedback-msg" required rows="3" placeholder="Envie dúvidas ou sugestões..." class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-white"></textarea>
+        <button type="submit" class="w-full py-2 rounded-xl bg-indigo-600 text-white font-bold">Enviar</button>
+      </form>
+      <div id="feedback-history" class="space-y-1.5"></div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // MULTI-DEVICE ENGINE (Android / iOS Capacitor / PWA Offline / Desktop)
+    // ==========================================
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:') && location.hostname !== '127.0.0.1' && location.hostname !== 'localhost') {
+      window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+    }
+
+    const EMBEDDED_QUESTIONS = [{"id": 1, "subject": "Matemática", "year": "ENEM Padrão", "difficulty": "Média", "text": "Uma loja de eletrônicos aplica um desconto de 20% sobre um fone que custava R$ 250,00. Na semana seguinte, com a reposição de estoque, aplica um aumento de 20% sobre o novo preço promocional. Qual é o preço final do produto?", "options": {"A": "R$ 250,00 (volta ao preço original)", "B": "R$ 240,00", "C": "R$ 260,00", "D": "R$ 230,00"}, "correct": "B", "explanation": "Após o desconto de 20%, o valor passa para 250 × 0,80 = R$ 200,00. O aumento seguinte de 20% incide sobre R$ 200,00 (não sobre R$ 250,00): 200 × 1,20 = R$ 240,00."}, {"id": 2, "subject": "Matemática", "year": "ENEM Padrão", "difficulty": "Fácil", "text": "Para instalar uma rampa de acessibilidade em uma escola, o engenheiro projetou um triângulo retângulo cujos catetos medem 6 m (base) e 8 m (comprimento horizontal equivalente em escala). Qual é a medida da hipotenusa correspondente?", "options": {"A": "14 m", "B": "12 m", "C": "10 m", "D": "48 m"}, "correct": "C", "explanation": "Pelo Teorema de Pitágoras (h² = a² + b²): h² = 6² + 8² = 36 + 64 = 100. Extraindo a raiz quadrada, h = 10 m."}, {"id": 3, "subject": "Matemática", "year": "ENEM Padrão", "difficulty": "Média", "text": "Em uma turma de 40 estudantes que farão o ENEM, 24 estudam Redação à noite, 18 estudam Matemática à noite e 10 estudam ambas as disciplinas nesse turno. Escolhendo-se ao acaso um estudante dessa turma, qual a probabilidade de ele NÃO estudar nenhuma das duas à noite?", "options": {"A": "15%", "B": "20%", "C": "25%", "D": "30%"}, "correct": "B", "explanation": "Pelo princípio da inclusão-exclusão: 24 + 18 - 10 = 32 estudam pelo menos uma disciplina à noite. Logo, 40 - 32 = 8 não estudam nenhuma. 8/40 = 0,20 = 20%."}, {"id": 4, "subject": "Matemática", "year": "ENEM Padrão", "difficulty": "Média", "text": "Um aplicativo de entregas cobra uma taxa fixa de R$ 6,00 por corrida mais R$ 2,50 por quilômetro rodado. Se um cliente pagou R$ 26,00 por uma entrega, qual foi a distância percorrida?", "options": {"A": "6 km", "B": "8 km", "C": "10 km", "D": "12 km"}, "correct": "B", "explanation": "A função custo é C(x) = 6 + 2,5x. Igualando a 26: 6 + 2,5x = 26 -> 2,5x = 20 -> x = 8 km."}, {"id": 5, "subject": "Física", "year": "ENEM Padrão", "difficulty": "Fácil", "text": "Durante um teste de frenagem em pista reta, um automóvel de massa 1.000 kg sofre uma aceleração escalar constante de módulo 2 m/s². Desprezando resistências externas, qual é a intensidade da força resultante sobre o veículo?", "options": {"A": "500 N", "B": "1.000 N", "C": "2.000 N", "D": "4.000 N"}, "correct": "C", "explanation": "Pela Segunda Lei de Newton (F = m · a): multiplicamos a massa (1.000 kg) pela aceleração (2 m/s²), obtendo F = 2.000 N."}, {"id": 6, "subject": "Física", "year": "ENEM Padrão", "difficulty": "Média", "text": "Um chuveiro elétrico possui potência nominal de 5.500 W e funciona ligado durante 10 minutos por dia. Qual é o consumo diário aproximado de energia elétrica desse aparelho em kWh?", "options": {"A": "5,5 kWh", "B": "0,92 kWh", "C": "55 kWh", "D": "0,55 kWh"}, "correct": "B", "explanation": "Converta 5.500 W para 5,5 kW e 10 minutos para 10/60 h (1/6 h). Assim, E = P · Δt = 5,5 × (1/6) ≈ 0,92 kWh."}, {"id": 7, "subject": "Física", "year": "ENEM Padrão", "difficulty": "Média", "text": "Ao utilizar um espelho retrovisor convexo em um veículo, o motorista observa imagens dos carros atrás com campo visual ampliado. Essa vantagem ocorre porque o espelho convexo conjuga, para objetos reais, imagens sempre:", "options": {"A": "Reais, invertidas e maiores que o objeto", "B": "Virtuais, direitas e menores que o objeto", "C": "Reais, direitas e do mesmo tamanho", "D": "Virtuais, invertidas e maiores que o objeto"}, "correct": "B", "explanation": "Espelhos convexos formam apenas imagens virtuais, direitas (não invertidas) e menores, o que amplia o campo visual do motorista."}, {"id": 8, "subject": "Química", "year": "ENEM Padrão", "difficulty": "Média", "text": "A queima de combustíveis fósseis com alto teor de enxofre libera SO₂ na atmosfera, que se oxida e reage com a água da chuva formando H₂SO₄. Esse fenômeno ambiental provoca principalmente:", "options": {"A": "Inversão térmica imediata nos oceanos", "B": "Acidificação do solo e corrosão de monumentos pela chuva ácida", "C": "Aumento direto da camada de ozônio estratosférica", "D": "Neutralização completa do pH dos rios"}, "correct": "B", "explanation": "Óxidos de enxofre (SO₂/SO₃) reagem com a umidade formando ácido sulfúrico (H₂SO₄), reduzindo o pH da chuva e causando acidificação de solos, águas e corrosão de estruturas calcárias e metálicas."}, {"id": 9, "subject": "Química", "year": "ENEM Padrão", "difficulty": "Fácil", "text": "Em um laboratório escolar, um estudante adicionou 500 mL de água pura a 500 mL de uma solução aquosa de NaCl de concentração 2 mol/L. Qual passou a ser a concentração molar final da solução?", "options": {"A": "4,0 mol/L", "B": "2,0 mol/L", "C": "1,0 mol/L", "D": "0,5 mol/L"}, "correct": "C", "explanation": "Na diluição, C₁ · V₁ = C₂ · V₂. Logo: 2 × 0,5 = C₂ × 1,0 -> C₂ = 1,0 mol/L (dobrar o volume reduz a concentração à metade)."}, {"id": 10, "subject": "Biologia", "year": "ENEM Padrão", "difficulty": "Fácil", "text": "Em células musculares humanas submetidas a esforço aeróbico intenso, qual organela citoplasmática é a principal responsável pela produção de ATP por meio do ciclo de Krebs e da cadeia respiratória?", "options": {"A": "Lisossomo", "B": "Mitocôndria", "C": "Complexo de Golgi", "D": "Ribossomo"}, "correct": "B", "explanation": "A mitocôndria realiza o ciclo de Krebs e a fosforilação oxidativa, sendo a principal geradora de ATP nas células eucariontes."}, {"id": 11, "subject": "Biologia", "year": "ENEM Padrão", "difficulty": "Média", "text": "Na síntese de proteínas celulares, qual molécula é transcrita a partir do DNA no núcleo e transporta a sequência de códons até os ribossomos no citoplasma?", "options": {"A": "RNA mensageiro (RNAm)", "B": "Lipídio de membrana", "C": "Glicogênio hepático", "D": "Enzima lisossômica"}, "correct": "A", "explanation": "O RNA mensageiro (RNAm) é sintetizado na transcrição e leva a informação genética do núcleo até os ribossomos para a tradução em proteínas."}, {"id": 12, "subject": "Biologia", "year": "ENEM Padrão", "difficulty": "Média", "text": "O despejo contínuo de esgoto doméstico rico em nitrogênio e fósforo em um lago urbano pode provocar proliferação excessiva de algas na superfície, bloqueando a luz e reduzindo o oxigênio dissolvido. Esse processo é denominado:", "options": {"A": "Magnificação trófica", "B": "Eutrofização", "C": "Desertificação", "D": "Nitrificação simbiótica"}, "correct": "B", "explanation": "A eutrofização ocorre pelo excesso de nutrientes (N e P) na água, causando floração de algas, decomposição aeróbica intensa e mortandade de peixes por hipóxia."}, {"id": 13, "subject": "História", "year": "ENEM Padrão", "difficulty": "Fácil", "text": "A Consolidação das Leis do Trabalho (CLT), promulgada em 1º de maio de 1943, reuniu direitos trabalhistas urbanos no Brasil durante qual período político?", "options": {"A": "República Velha (Política do Café com Leite)", "B": "Estado Novo (Governo Getúlio Vargas)", "C": "Regime Militar (1964–1985)", "D": "Segundo Reinado (Dom Pedro II)"}, "correct": "B", "explanation": "A CLT foi promulgada em 1943 durante o Estado Novo (1937–1945), fase ditatorial do governo de Getúlio Vargas."}, {"id": 14, "subject": "História", "year": "ENEM Padrão", "difficulty": "Fácil", "text": "Qual movimento intelectual europeu do século XVIII defendeu o uso da razão científica, as liberdades individuais e a separação dos poderes como crítica ao Antigo Regime absolutista?", "options": {"A": "Mercantilismo", "B": "Feudalismo", "C": "Iluminismo", "D": "Escolástica medieval"}, "correct": "C", "explanation": "O Iluminismo (Século das Luzes), com pensadores como Montesquieu, Voltaire e John Locke, defendeu a razão e a limitação do poder absolutista."}, {"id": 15, "subject": "História", "year": "ENEM Padrão", "difficulty": "Média", "text": "Embora a Lei Áurea (1888) tenha extinguido formalmente a escravidão no Brasil, a ausência de políticas públicas de inclusão educacional, fundiária e trabalhista resultou historicamente em:", "options": {"A": "Distribuição imediata de terras agrícolas aos libertos", "B": "Marginalização socioeconômica persistente da população negra", "C": "Pleno acesso dos ex-escravizados ao voto censitário em 1889", "D": "Substituição total do trabalho livre pelo trabalho servil"}, "correct": "B", "explanation": "Sem reforma agrária, indenização ou acesso à educação, grande parte da população negra liberta foi empurrada para trabalhos precários e periferias urbanas."}, {"id": 16, "subject": "Geografia", "year": "ENEM Padrão", "difficulty": "Fácil", "text": "O rápido crescimento das metrópoles brasileiras na segunda metade do século XX, acompanhado de favelização e déficit de saneamento, esteve diretamente associado a qual processo?", "options": {"A": "Êxodo rural acelerado pela industrialização urbana", "B": "Reforma agrária ampla e fixação no campo", "C": "Desindustrialização completa do Sudeste em 1950", "D": "Queda acentuada da natalidade já em 1940"}, "correct": "A", "explanation": "A industrialização concentrou empregos nas cidades e a mecanização agrícola expulsou trabalhadores rurais, gerando urbanização acelerada sem infraestrutura suficiente."}, {"id": 17, "subject": "Geografia", "year": "ENEM Padrão", "difficulty": "Fácil", "text": "Conhecido como o 'berço das águas' por abrigar nascentes de grandes bacias hidrográficas brasileiras, qual bioma apresenta árvores de troncos retorcidos, casca grossa e raízes profundas adaptadas ao fogo natural?", "options": {"A": "Caatinga", "B": "Pampa", "C": "Cerrado", "D": "Manguezal"}, "correct": "C", "explanation": "O Cerrado possui vegetação adaptada ao clima tropical sazonal e às queimadas naturais, além de alimentar bacias como São Francisco, Tocantins-Araguaia e Paraná."}, {"id": 18, "subject": "Português", "year": "ENEM Padrão", "difficulty": "Fácil", "text": "Assinale a alternativa em que o emprego da vírgula e da crase está TOTALMENTE adequado à norma-padrão da língua portuguesa:", "options": {"A": "Os estudantes, chegaram à escola muito cedo.", "B": "Fui à biblioteca ontem, mas voltei antes das 18h.", "C": "Entreguei o caderno à ela na segunda-feira.", "D": "Portanto é fundamental revisar à partir de hoje."}, "correct": "B", "explanation": "Em 'Fui à biblioteca ontem, mas voltei...', há crase obrigatória antes de 'biblioteca' e vírgula correta antes da conjunção adversativa 'mas'. Não se separa sujeito de verbo (A), não há crase antes de pronome pessoal (C) nem antes de verbo (D)."}, {"id": 19, "subject": "Português", "year": "ENEM Padrão", "difficulty": "Média", "text": "No período 'Embora os investimentos em ciência tenham crescido nos últimos anos, muitos pesquisadores ainda enfrentam falta de verbas', a oração iniciada por 'Embora' estabelece relação semântica de:", "options": {"A": "Causa", "B": "Consequência", "C": "Concessão", "D": "Finalidade"}, "correct": "C", "explanation": "'Embora' é uma conjunção subordinativa concessiva, pois apresenta um fato contrário que não impede a ocorrência da oração principal."}, {"id": 20, "subject": "Português", "year": "ENEM Padrão", "difficulty": "Média", "text": "Em uma campanha de saúde pública, o cartaz traz a frase: 'Vacine-se hoje: proteger sua família é um ato de cuidado coletivo'. A função da linguagem predominante no comando verbal 'Vacine-se hoje' é:", "options": {"A": "Metalinguística, pois explica o código verbal", "B": "Conativa (apelativa), pois busca persuadir o interlocutor à ação", "C": "Fática, pois apenas testa o canal de comunicação", "D": "Poética, pois prioriza rimas e métrica"}, "correct": "B", "explanation": "O uso do modo imperativo ('Vacine-se') direciona a mensagem ao receptor para convencê-lo a agir, característica central da função conativa ou apelativa."}];
+    const LOCAL_EMAIL_CODES = {};
+
+    function localSnapInep(v) {
+      const levels = [0, 40, 80, 120, 160, 200];
+      let best = 0, diff = 9999;
+      for (const lv of levels) {
+        const d = Math.abs(v - lv);
+        if (d < diff) { diff = d; best = lv; }
+      }
+      return best;
+    }
+
+    function localBuildQuestionFeedback(q, selected, tone, age16, emailVer) {
+      const eff = (tone === 'rigido' && age16 && emailVer) ? 'rigido' : 'calmo';
+      const isCorrect = String(selected || '').toUpperCase() === String(q.correct || '').toUpperCase();
+      const base = q.explanation || 'Revise o conceito central da questão.';
+      let feedback = '';
+      if (eff === 'rigido') {
+        feedback = isCorrect
+          ? `Mandou muito bem! Você acertou a alternativa ${q.correct} com firmeza. ${base}`
+          : `Que vacilo! Você marcou ${selected}, mas a correta é a ${q.correct}. Preste mais atenção na leitura! ${base}`;
+      } else {
+        feedback = isCorrect
+          ? `Parabéns! Você acertou a alternativa ${q.correct}. ${base}`
+          : `Quase lá! Você marcou ${selected}, mas a alternativa correta é a ${q.correct}. ${base}`;
+      }
+      return { is_correct: isCorrect, correct: q.correct, tone_used: eff, feedback };
+    }
+
+    function localAnalyzeEssay(text, theme, tone, age16, emailVer) {
+      const clean = (text || '').trim();
+      const paras = clean.split(/\n+/).map(p => p.trim()).filter(Boolean);
+      const words = clean.split(/\s+/).filter(Boolean);
+      const wc = words.length, pc = paras.length;
+      const c1 = localSnapInep(wc >= 60 ? 160 : 120);
+      const c2 = localSnapInep(wc >= 180 && pc >= 3 ? 160 : (wc >= 80 ? 120 : 80));
+      const c3 = localSnapInep(wc >= 160 && pc >= 3 ? 160 : 120);
+      const hasConn = /(portanto|além disso|entretanto|ademais|nesse sentido|logo)/i.test(clean);
+      const c4 = localSnapInep(hasConn ? 160 : 120);
+      const hasAgent = /(governo|ministério|estado|escola|sociedade)/i.test(clean);
+      const hasPurpose = /(a fim de|para que|com o objetivo)/i.test(clean);
+      const c5 = localSnapInep((hasAgent ? 80 : 40) + (hasPurpose ? 80 : 40));
+      const total = c1 + c2 + c3 + c4 + c5;
+      const eff = (tone === 'rigido' && age16 && emailVer) ? 'rigido' : 'calmo';
+      const intro = eff === 'rigido'
+        ? (total >= 760
+            ? `Excelente trabalho! Nota estimada ${total}/1000. Você mostrou firmeza na redação.`
+            : `Atenção total! Nota estimada ${total}/1000. Dá para melhorar muito — revise os conectivos, argumentação e proposta de intervenção!`)
+        : `Nota estimada pela IA: ${total}/1000.`;
+      return {
+        total,
+        tone_used: eff,
+        is_ai_estimate: true,
+        performance_level: total >= 800 ? 'Excelente' : (total >= 600 ? 'Bom' : 'Em desenvolvimento'),
+        word_count: wc,
+        paragraph_count: pc,
+        strengths: ['Estrutura avaliada pelas 5 competências do ENEM.'],
+        weaknesses: wc < 150 ? ['Texto curto; expanda os parágrafos de desenvolvimento.'] : ['Aprimorar detalhamento da proposta de intervenção.'],
+        competencies: [
+          { id: 'C1', name: 'Competência 1: Domínio da norma padrão', score: c1, max: 200, justification: 'Análise local de norma culta.', positives: ['Estrutura compreensível.'], negatives: [], to_improve: ['Revisar pontuação e crase.'], examples_from_text: [], recommendations: [] },
+          { id: 'C2', name: 'Competência 2: Compreensão do tema e gênero', score: c2, max: 200, justification: `${wc} palavras em ${pc} parágrafo(s).`, positives: ['Recorte temático identificado.'], negatives: [], to_improve: ['Manter tese clara na introdução.'], examples_from_text: [], recommendations: [] },
+          { id: 'C3', name: 'Competência 3: Seleção e organização dos argumentos', score: c3, max: 200, justification: 'Organização argumentativa.', positives: ['Sequência lógica.'], negatives: [], to_improve: ['Usar repertório sociocultural produtivo.'], examples_from_text: [], recommendations: [] },
+          { id: 'C4', name: 'Competência 4: Coesão e mecanismos linguísticos', score: c4, max: 200, justification: 'Uso de conectivos interparágrafos.', positives: hasConn ? ['Conectivos presentes.'] : [], negatives: [], to_improve: ['Variar operadores argumentativos.'], examples_from_text: [], recommendations: [] },
+          { id: 'C5', name: 'Competência 5: Proposta de intervenção', score: c5, max: 200, justification: 'Agente, ação, meio, finalidade e detalhamento.', positives: [], negatives: [], to_improve: ['Incluir os 5 elementos completos na conclusão.'], examples_from_text: [], recommendations: [] }
+        ],
+        errors: [],
+        comment: `${intro} Texto com ${wc} palavras e ${pc} parágrafo(s). Estimativa educacional.`
+      };
+    }
+
+    const _origFetch = window.fetch.bind(window);
+    async function _localApiFallback(path, options) {
+      let body = {};
+      try { if (options && options.body) body = JSON.parse(options.body); } catch (e) {}
+      const jsonResp = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json' } });
+
+      if (path.startsWith('/api/questions')) return jsonResp({ questions: EMBEDDED_QUESTIONS });
+      if (path.startsWith('/api/config')) return jsonResp({ has_gemini: !!localStorage.getItem('enem_mobile_gemini'), has_elevenlabs: false, has_openai: false });
+      if (path.startsWith('/api/history')) {
+        if ((options && options.method === 'POST')) {
+          const uid = body.user_id || 'guest';
+          if (uid !== 'guest') localStorage.setItem('enem_hist_' + uid, JSON.stringify({ questions_history: body.questions_history || {}, essays_history: body.essays_history || [] }));
+          return jsonResp({ ok: true });
+        }
+        const u = new URL(path, 'http://localhost').searchParams.get('user_id') || 'guest';
+        if (u === 'guest') return jsonResp({ questions_history: {}, essays_history: [] });
+        try {
+          const saved = JSON.parse(localStorage.getItem('enem_hist_' + u) || 'null');
+          return jsonResp(saved || { questions_history: {}, essays_history: [] });
+        } catch (e) { return jsonResp({ questions_history: {}, essays_history: [] }); }
+      }
+      if (path === '/api/send-email-code') {
+        const em = (body.email || '').trim().toLowerCase();
+        if (!em.includes('@') || !em.includes('.')) return jsonResp({ error: 'Informe um e-mail válido.' }, 400);
+        const code = String(Math.floor(100000 + Math.random() * 900000));
+        LOCAL_EMAIL_CODES[em] = { code, exp: Date.now() + 600000 };
+        return jsonResp({ ok: true, delivery: 'local_demo', demo_code: code });
+      }
+      if (path === '/api/verify-email-code') {
+        const em = (body.email || '').trim().toLowerCase();
+        const cd = (body.code || '').trim();
+        const rec = LOCAL_EMAIL_CODES[em];
+        if (!rec) return jsonResp({ verified: false, error: 'Solicite um código primeiro.' }, 400);
+        if (Date.now() > rec.exp) return jsonResp({ verified: false, error: 'Código expirado.' }, 400);
+        if (cd !== rec.code) return jsonResp({ verified: false, error: 'Código incorreto.' }, 400);
+        delete LOCAL_EMAIL_CODES[em];
+        return jsonResp({ verified: true });
+      }
+      if (path === '/api/check') {
+        const q = EMBEDDED_QUESTIONS.find(x => String(x.id) === String(body.question_id)) || EMBEDDED_QUESTIONS[0];
+        return jsonResp(localBuildQuestionFeedback(q, body.selected, body.tone, !!body.age_verified_16, !!body.email_verified));
+      }
+      if (path === '/api/essay') {
+        const txt = (body.text || '').trim();
+        if (txt.length < 30) return jsonResp({ error: 'Escreva uma redação com pelo menos 30 caracteres.' }, 400);
+        return jsonResp(localAnalyzeEssay(txt, body.theme || '', body.tone, !!body.age_verified_16, !!body.email_verified));
+      }
+      if (path === '/api/improve-essay') {
+        const orig = (body.text || '').trim();
+        const imp = orig.replace(/concerteza/gi, 'com certeza').replace(/à partir/gi, 'a partir');
+        return jsonResp({ original: orig, improved: imp, notes: ['Revisão local aplicada no dispositivo.'] });
+      }
+      if (path === '/api/chat') {
+        const eff = (body.tone === 'rigido' && body.age_verified_16 && body.email_verified) ? 'rigido' : 'calmo';
+        const q = (body.message || '').trim();
+        const ans = eff === 'rigido'
+          ? `Foco total! Sobre "${q}": estruture sua resposta com tese clara, conectivo lógico e exemplo concreto do ENEM. Sem enrolação!`
+          : `Ótima pergunta sobre "${q}"! No ENEM, busque relacionar o conceito ao contexto histórico-social e pratique com questões comentadas.`;
+        return jsonResp({ reply: ans, tone_used: eff });
+      }
+      if (path === '/api/verify-age') {
+        const by = parseInt(body.birth_year, 10);
+        const curY = new Date().getFullYear();
+        if (isNaN(by) || by < 1920 || by > curY) return jsonResp({ error: 'Informe um ano de nascimento válido.' }, 400);
+        const age = curY - by;
+        return jsonResp({ ok: true, birth_year: by, age, age_verified_16: age >= 16, database: 'localStorage' });
+      }
+      if (path === '/api/db-status') {
+        return jsonResp({ database_file: 'localStorage (mobile/offline)', users_count: 1, verifications_count: Object.keys(LOCAL_EMAIL_CODES).length, verified_emails_count: state.emailVerified ? 1 : 0, has_smtp: false });
+      }
+      return jsonResp({ error: 'Recurso disponível apenas com servidor Python local.' }, 501);
+    }
+
+    window.fetch = async function(input, init) {
+      const urlStr = typeof input === 'string' ? input : (input && input.url) || '';
+      if (urlStr.startsWith('/api/')) {
+        if (window.location && window.location.protocol === 'file:') {
+          return await _localApiFallback(urlStr, init);
+        }
+        try {
+          const res = await _origFetch(input, init);
+          const ct = res.headers.get('content-type') || '';
+          if (res.status === 404 || (!ct.includes('application/json') && !ct.includes('audio/'))) {
+            return await _localApiFallback(urlStr, init);
+          }
+          return res;
+        } catch (err) {
+          return await _localApiFallback(urlStr, init);
+        }
+      }
+      return _origFetch(input, init);
+    };
+
+    function speakWithWebSpeechFallback(text) {
+      try {
+        if (!('speechSynthesis' in window) || !text) return false;
+        window.speechSynthesis.cancel();
+        const utt = new SpeechSynthesisUtterance(text);
+        utt.lang = 'pt-BR';
+        utt.rate = (typeof state !== 'undefined' && state.voiceRate) ? state.voiceRate : 1.0;
+        const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+        const ptVoice = voices.find(v => /pt[-_]?br/i.test(v.lang)) || voices.find(v => /^pt/i.test(v.lang));
+        if (ptVoice) utt.voice = ptVoice;
+        if (typeof state !== 'undefined') {
+          state.audioPlaying = true;
+          if (typeof updatePlayerUI === 'function') updatePlayerUI('Falando (Voz do Sistema)...');
+        }
+        utt.onend = () => {
+          if (typeof state !== 'undefined') {
+            state.audioPlaying = false;
+            if (typeof updatePlayerUI === 'function') updatePlayerUI('Concluído');
+          }
+        };
+        utt.onerror = () => {
+          if (typeof state !== 'undefined') {
+            state.audioPlaying = false;
+            if (typeof updatePlayerUI === 'function') updatePlayerUI('Erro');
+          }
+        };
+        window.speechSynthesis.speak(utt);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+    if ('speechSynthesis' in window && window.speechSynthesis.onvoiceschanged !== undefined) {
+      window.speechSynthesis.onvoiceschanged = () => { try { window.speechSynthesis.getVoices(); } catch(e) {} };
+    }
+</script>
+<script>
+    const state = {
+      activeTab: 'redacao',
+      tone: 'calmo',
+      ageVerified16: false,
+      emailVerified: false,
+      blockedMinor: false,
+      voiceName: 'fem-francisca',
+      voiceGender: 'female',
+      voiceRate: 1.0,
+      autoSpeak: true,
+      user: null,
+      questions: [],
+      subjectFilter: 'Todas',
+      currentQuestionIndex: 0,
+      selectedOption: null,
+      renderedQuestionId: null,
+      questionsHistory: {},
+      essaysHistory: [],
+      lastEssayResult: null,
+      essayPhotoBase64: null,
+      essayPhotoMime: null,
+      uploadedFileType: null,
+      uploadedImageBase64: null,
+      uploadedImageMime: null,
+      pdfDoc: null,
+      pdfPageNum: 1,
+      pdfTotalPages: 0,
+      chatMessages: [
+        { id: 'w1', sender: 'ai', text: 'Olá! Sou seu Professor Particular de IA para o ENEM. Escolha o modo de estudo acima e envie sua dúvida.' }
+      ],
+      // Audio Player State
+      audioSession: 0,
+      audioAbort: null,
+      audioChunks: [],
+      audioCache: new Map(),
+      audioIndex: 0,
+      audioPlaying: false,
+      audioPaused: false,
+      activeAudioEl: null,
+      diagErrors: 0,
+      perfChart: null,
+      essayChart: null
+    };
+
+    try {
+      const sv = localStorage.getItem('enem_voice_name');
+      if (sv) state.voiceName = sv;
+      const sr = localStorage.getItem('enem_voice_rate');
+      if (sr) state.voiceRate = parseFloat(sr);
+      const sa = localStorage.getItem('enem_auto_speak');
+      if (sa === '0') state.autoSpeak = false;
+    } catch (e) {}
+
+    function showToast(msg, type = 'info') {
+      const c = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const cls = type === 'error' ? 'bg-rose-900 border-rose-500 text-rose-100' : (type === 'success' ? 'bg-emerald-900 border-emerald-500 text-emerald-100' : 'bg-slate-800 border-slate-600 text-white');
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl border text-xs font-semibold shadow-xl ${cls}`;
+      el.textContent = msg;
+      c.appendChild(el);
+      setTimeout(() => el.remove(), 3000);
+    }
+
+    // ==========================================
+    // MODERN AUDIO PLAYER + LATENCY TELEMETRY
+    // ==========================================
+    function splitSmartChunks(text) {
+      const clean = text.replace(/[*_`#>"()\[\]]/g, ' ').replace(/\n+/g, '. ').replace(/\s+/g, ' ').trim();
+      if (!clean) return [];
+      const clauses = clean.match(/[^.!?,;]+[.!?,;]*/g) || [clean];
+      const out = [];
+      for (const cl of clauses) {
+        const c = cl.trim();
+        if (!c) continue;
+        const limit = out.length === 0 ? 55 : 210;
+        if (out.length > 0 && (out[out.length - 1].length + 1 + c.length) <= limit) {
+          out[out.length - 1] += ' ' + c;
+        } else if (c.length <= limit) {
+          out.push(c);
+        } else {
+          let buf = '';
+          for (const w of c.split(' ')) {
+            const curLim = out.length === 0 ? 55 : 210;
+            if ((buf + ' ' + w).trim().length > curLim) {
+              if (buf) out.push(buf.trim());
+              buf = w;
+            } else {
+              buf = (buf + ' ' + w).trim();
+            }
+          }
+          if (buf) out.push(buf.trim());
+        }
+      }
+      return out;
+    }
+
+    function updatePlayerUI() {
+      const stopBtn = document.getElementById('quick-stop-voice-btn');
+      if (stopBtn) {
+        stopBtn.classList.toggle('hidden', !state.audioPlaying);
+      }
+    }
+
+    function stopAudioPlayer() {
+      state.audioSession++;
+      state.audioPlaying = false;
+      state.audioPaused = false;
+      if (state.audioAbort) {
+        try { state.audioAbort.abort(); } catch (e) {}
+        state.audioAbort = null;
+      }
+      if (state.activeAudioEl) {
+        try { state.activeAudioEl.pause(); state.activeAudioEl.src = ''; } catch (e) {}
+        state.activeAudioEl = null;
+      }
+      if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+      updatePlayerUI('Parado');
+    }
+
+    async function fetchChunkBlobUrl(chunkText, session, signal) {
+      const key = `${state.voiceName}|${chunkText}`;
+      if (state.audioCache.has(key)) {
+        return { url: URL.createObjectURL(state.audioCache.get(key)), provider: 'browser-cache', serverMs: 0 };
+      }
+      const resp = await fetch('/api/tts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal,
+        body: JSON.stringify({ text: chunkText, gender: state.voiceGender, voice_name: state.voiceName })
+      });
+      if (!resp.ok) throw new Error('TTS HTTP ' + resp.status);
+      const provider = resp.headers.get('X-TTS-Provider') || 'server';
+      const serverMs = parseInt(resp.headers.get('X-TTS-Latency-Ms') || '0', 10);
+      const blob = await resp.blob();
+      if (state.audioCache.size < 100) state.audioCache.set(key, blob);
+      return { url: URL.createObjectURL(blob), provider, serverMs };
+    }
+
+    function setDiag(id, val) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = val;
+    }
+
+    async function playFromIndex(startIdx) {
+      const tClick = performance.now();
+      state.audioSession++;
+      const session = state.audioSession;
+      if (state.audioAbort) {
+        try { state.audioAbort.abort(); } catch (e) {}
+      }
+      if (state.activeAudioEl) {
+        try { state.activeAudioEl.pause(); state.activeAudioEl.src = ''; } catch (e) {}
+        state.activeAudioEl = null;
+      }
+      if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+      state.audioAbort = new AbortController();
+      const signal = state.audioAbort.signal;
+
+      state.audioIndex = Math.max(0, Math.min(startIdx, state.audioChunks.length - 1));
+      state.audioPlaying = true;
+      state.audioPaused = false;
+      updatePlayerUI('Gerando...');
+
+      try {
+        let tReqStart = performance.now();
+        setDiag('diag-click-req', `${Math.round(tReqStart - tClick)} ms`);
+
+        let nextPromise = fetchChunkBlobUrl(state.audioChunks[state.audioIndex], session, signal);
+        let lastEndedTime = null;
+
+        for (let i = state.audioIndex; i < state.audioChunks.length; i++) {
+          if (session !== state.audioSession) return;
+          state.audioIndex = i;
+          updatePlayerUI();
+
+          const res = await nextPromise;
+          if (session !== state.audioSession) { URL.revokeObjectURL(res.url); return; }
+
+          setDiag('diag-provider', res.provider);
+          setDiag('diag-server', `${res.serverMs} ms`);
+          if (i === startIdx) {
+            setDiag('diag-first-audio', `${Math.round(performance.now() - tClick)} ms`);
+          } else if (lastEndedTime !== null) {
+            setDiag('diag-gap', `${Math.round(performance.now() - lastEndedTime)} ms`);
+          }
+
+          nextPromise = (i + 1 < state.audioChunks.length)
+            ? fetchChunkBlobUrl(state.audioChunks[i + 1], session, signal)
+            : null;
+
+          let playFailed = false;
+          await new Promise((resolve) => {
+            const audio = new Audio(res.url);
+            audio.playbackRate = state.voiceRate;
+            state.activeAudioEl = audio;
+            audio.onended = () => {
+              lastEndedTime = performance.now();
+              URL.revokeObjectURL(res.url);
+              resolve();
+            };
+            audio.onerror = () => {
+              state.diagErrors++;
+              setDiag('diag-errors', state.diagErrors);
+              URL.revokeObjectURL(res.url);
+              playFailed = true;
+              resolve();
+            };
+            audio.play().catch(() => {
+              state.diagErrors++;
+              setDiag('diag-errors', state.diagErrors);
+              URL.revokeObjectURL(res.url);
+              playFailed = true;
+              resolve();
+            });
+          });
+          if (playFailed) {
+            const remaining = state.audioChunks.slice(i).join(' ');
+            if (!speakWithWebSpeechFallback(remaining)) {
+              state.audioPlaying = false;
+              updatePlayerUI('Bloqueado');
+            }
+            return;
+          }
+        }
+        if (session === state.audioSession) {
+          state.audioPlaying = false;
+          updatePlayerUI('Concluído');
+        }
+      } catch (err) {
+        if (err && err.name !== 'AbortError') {
+          state.diagErrors++;
+          setDiag('diag-errors', state.diagErrors);
+          const remaining = state.audioChunks.slice(state.audioIndex).join(' ');
+          const ok = speakWithWebSpeechFallback(remaining);
+          if (!ok) {
+            stopAudioPlayer();
+            showToast('Voz neural indisponível offline; ative a voz do navegador.', 'error');
+          }
+        }
+      }
+    }
+
+    function speakText(rawText) {
+      const chunks = splitSmartChunks(rawText);
+      if (!chunks.length) return;
+      state.audioChunks = chunks;
+      playFromIndex(0);
+    }
+
+    // ==========================================
+    // NAVIGATION & DATA SYNC
+    // ==========================================
+    function switchTab(tab) {
+      state.activeTab = tab;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${tab}`).classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        const act = b.dataset.tab === tab;
+        b.className = act
+          ? 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all bg-rose-500/15 text-rose-400 border border-rose-500/30'
+          : 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-400 hover:text-white hover:bg-slate-800/60';
+      });
+      document.querySelectorAll('.nav-btn-mobile').forEach(b => {
+        const act = b.dataset.tab === tab;
+        b.className = act
+          ? 'nav-btn-mobile flex flex-col items-center gap-1 text-[10px] font-semibold text-rose-400'
+          : 'nav-btn-mobile flex flex-col items-center gap-1 text-[10px] font-semibold text-slate-400';
+      });
+      if (tab === 'desempenho') renderPerformance();
+    }
+
+    async function syncHistoryToServer() {
+      const uid = state.user?.email || 'guest';
+      if (uid === 'guest') return;
+      try {
+        await fetch('/api/history', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            user_id: uid,
+            questions_history: state.questionsHistory,
+            essays_history: state.essaysHistory
+          })
+        });
+      } catch (e) {}
+    }
+
+    async function loadHistoryFromServer() {
+      const uid = state.user?.email || 'guest';
+      if (uid === 'guest') {
+        state.questionsHistory = {};
+        state.essaysHistory = [];
+        updateSidebarAccuracy();
+        return;
+      }
+      try {
+        const r = await fetch(`/api/history?user_id=${encodeURIComponent(uid)}`);
+        if (r.ok) {
+          const d = await r.json();
+          state.questionsHistory = d.questions_history || {};
+          state.essaysHistory = d.essays_history || [];
+          updateSidebarAccuracy();
+        }
+      } catch (e) {}
+    }
+
+    function updateSidebarAccuracy() {
+      const entries = Object.values(state.questionsHistory);
+      const pct = entries.length ? Math.round((entries.filter(x => x.isCorrect).length / entries.length) * 100) : 0;
+      document.getElementById('sidebar-accuracy').textContent = `${pct}%`;
+      document.getElementById('sidebar-accuracy-bar').style.width = `${pct}%`;
+    }
+
+    // ==========================================
+    // ESSAY RENDERING
+    // ==========================================
+    function renderEssayResult(res) {
+      state.lastEssayResult = res;
+      document.getElementById('essay-result-panel').classList.remove('hidden');
+      document.getElementById('essay-total-score').textContent = res.total;
+      document.getElementById('essay-level-badge').textContent = `Nível ${res.performance_level}`;
+      document.getElementById('essay-res-words').textContent = res.word_count;
+      document.getElementById('essay-res-paras').textContent = res.paragraph_count;
+      document.getElementById('essay-ai-comment').textContent = res.comment;
+
+      document.getElementById('essay-strengths-list').innerHTML = res.strengths.map(s => `<li>${s}</li>`).join('');
+      document.getElementById('essay-weaknesses-list').innerHTML = res.weaknesses.map(w => `<li>${w}</li>`).join('');
+
+      const grid = document.getElementById('essay-competencies-grid');
+      grid.innerHTML = '';
+      res.competencies.forEach(comp => {
+        const card = document.createElement('div');
+        card.className = 'glass-card rounded-2xl p-4 space-y-2.5 flex flex-col justify-between';
+        const pct = Math.round((comp.score / 200) * 100);
+        card.innerHTML = `
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 font-bold text-xs">${comp.id}</span>
+              <span class="font-extrabold text-white text-sm">${comp.score} / 200</span>
+            </div>
+            <h4 class="text-xs font-bold text-slate-100">${comp.name}</h4>
+            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-rose-500 to-emerald-400" style="width: ${pct}%"></div>
+            </div>
+            <p class="text-[11px] text-slate-300 leading-relaxed">${comp.justification}</p>
+          </div>
+          <button type="button" class="view-comp-btn w-full py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-indigo-300 text-[11px] font-bold transition">Ver análise completa</button>
+        `;
+        card.querySelector('.view-comp-btn').addEventListener('click', () => openCompModal(comp));
+        grid.appendChild(card);
+      });
+
+      // ANÁLISE LINGUÍSTICA DA REDAÇÃO
+      document.getElementById('essay-errors-count').textContent = `${res.errors.length} apontamento(s)`;
+      const errList = document.getElementById('essay-errors-list');
+      errList.innerHTML = '';
+      if (res.errors.length === 0) {
+        errList.innerHTML = `<div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-300">Nenhum desvio gramatical, ortográfico ou de pontuação detectado na análise automática.</div>`;
+      } else {
+        res.errors.forEach(err => {
+          const item = document.createElement('div');
+          item.className = 'p-3.5 rounded-xl bg-slate-900/90 border border-rose-500/30 text-xs space-y-2 cursor-pointer hover:border-rose-400 transition';
+          item.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold text-[10px]">${err.category}</span>
+              <span class="text-slate-200 font-semibold">${err.problem}</span>
+              <span class="text-[10px] text-indigo-300">Clique para detalhar ▾</span>
+            </div>
+            <p class="text-amber-300 font-mono text-[11px]">Trecho: "${err.excerpt}"</p>
+            <div class="err-details hidden pt-2 border-t border-slate-800 space-y-1 text-slate-300">
+              <p><strong>Explicação:</strong> ${err.explanation}</p>
+              <p class="text-emerald-300"><strong>Forma correta:</strong> ${err.correction}</p>
+              <p class="text-indigo-300"><strong>Regra gramatical:</strong> ${err.grammar_rule}</p>
+            </div>
+          `;
+          item.addEventListener('click', () => item.querySelector('.err-details').classList.toggle('hidden'));
+          errList.appendChild(item);
+        });
+      }
+
+      const evo = document.getElementById('essay-evolution-list');
+      evo.innerHTML = res.competencies
+        .filter(c => c.score < 200)
+        .map(c => `<li><strong>${c.id} (${c.score}/200):</strong> ${c.recommendations[0] || c.to_improve[0]}</li>`)
+        .join('') || '<li>Excelente desempenho geral! Continue praticando novos temas para manter a consistência.</li>';
+
+      // Save to essay history (separate from objective questions!)
+      state.essaysHistory.push({
+        date: new Date().toLocaleDateString('pt-BR'),
+        theme: document.getElementById('essay-theme').value,
+        total: res.total,
+        word_count: res.word_count,
+        competencies: res.competencies.map(c => ({ id: c.id, score: c.score }))
+      });
+      syncHistoryToServer();
+
+      if (state.autoSpeak) {
+        speakText(res.comment);
+      }
+    }
+
+    function openCompModal(comp) {
+      document.getElementById('comp-modal-title').textContent = `${comp.name} — ${comp.score}/200`;
+      document.getElementById('comp-modal-body').innerHTML = `
+        <p><strong>Justificativa:</strong> ${comp.justification}</p>
+        <div><strong>Pontos Positivos:</strong><ul class="list-disc pl-5">${comp.positives.map(x => `<li>${x}</li>`).join('')}</ul></div>
+        ${comp.negatives.length ? `<div><strong>Pontos Negativos:</strong><ul class="list-disc pl-5 text-rose-300">${comp.negatives.map(x => `<li>${x}</li>`).join('')}</ul></div>` : ''}
+        <div><strong>O que melhorar:</strong><ul class="list-disc pl-5 text-amber-300">${comp.to_improve.map(x => `<li>${x}</li>`).join('')}</ul></div>
+        ${comp.examples_from_text.length ? `<div><strong>Trechos do seu texto:</strong><ul class="list-disc pl-5 text-slate-300">${comp.examples_from_text.map(x => `<li>"${x}"</li>`).join('')}</ul></div>` : ''}
+        <div><strong>Recomendações práticas:</strong><ul class="list-disc pl-5 text-emerald-300">${comp.recommendations.map(x => `<li>${x}</li>`).join('')}</ul></div>
+      `;
+      document.getElementById('comp-detail-modal').classList.remove('hidden');
+    }
+
+    // ==========================================
+    // QUESTIONS & PERFORMANCE
+    // ==========================================
+    function getFilteredQuestions() {
+      return state.subjectFilter === 'Todas' ? state.questions : state.questions.filter(q => q.subject === state.subjectFilter);
+    }
+
+    function renderQuestion() {
+      const list = getFilteredQuestions();
+      if (!list.length) return;
+      if (state.currentQuestionIndex >= list.length) state.currentQuestionIndex = 0;
+      const q = list[state.currentQuestionIndex];
+      const hist = state.questionsHistory[q.id];
+      if (hist) {
+        state.selectedOption = hist.selected;
+      } else if (state.renderedQuestionId !== q.id) {
+        state.selectedOption = null;
+        const hintBox = document.getElementById('q-hint-box');
+        if (hintBox) hintBox.classList.add('hidden');
+      }
+      state.renderedQuestionId = q.id;
+
+      const statusEl = document.getElementById('q-selected-status');
+      if (statusEl) {
+        statusEl.textContent = hist
+          ? `Respondida (${hist.selected})`
+          : (state.selectedOption ? `Marcada: ${state.selectedOption} — clique em Responder` : 'Escolha A, B, C ou D');
+      }
+
+      document.getElementById('q-subject-badge').textContent = q.subject;
+      document.getElementById('q-counter').textContent = `Questão ${state.currentQuestionIndex + 1} de ${list.length}`;
+      document.getElementById('q-text').textContent = q.text;
+
+      const opts = document.getElementById('q-options');
+      opts.innerHTML = '';
+      ['A', 'B', 'C', 'D'].forEach(letter => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const sel = state.selectedOption === letter;
+        let cls = 'w-full text-left p-3.5 rounded-xl border text-xs sm:text-sm flex items-start gap-3 transition cursor-pointer select-none touch-manipulation ';
+        if (hist) {
+          if (letter === q.correct) cls += 'bg-emerald-500/15 border-emerald-500 text-emerald-100';
+          else if (sel) cls += 'bg-rose-500/15 border-rose-500 text-rose-100';
+          else cls += 'bg-slate-900/60 border-slate-800 text-slate-400';
+        } else {
+          cls += sel ? 'bg-indigo-600/30 border-indigo-400 text-white ring-2 ring-indigo-500/40' : 'bg-slate-900/70 border-slate-800 text-slate-200 hover:border-slate-600';
+        }
+        btn.className = cls;
+        btn.innerHTML = `<span class="w-6 h-6 rounded-lg shrink-0 flex items-center justify-center font-bold text-xs ${sel ? 'bg-indigo-500 text-white' : 'bg-slate-800'}">${letter}</span><span class="flex-1">${q.options[letter]}</span>${sel && !hist ? '<span class="text-[10px] font-bold text-indigo-300 shrink-0">✓ Marcada</span>' : ''}`;
+        btn.addEventListener('click', () => {
+          if (state.questionsHistory[q.id]) return;
+          state.selectedOption = letter;
+          renderQuestion();
+        });
+        opts.appendChild(btn);
+      });
+
+      const fb = document.getElementById('q-feedback');
+      if (hist) {
+        fb.classList.remove('hidden');
+        document.getElementById('q-feedback-badge').textContent = hist.isCorrect ? '✅ Resposta Correta' : `❌ Marcada ${hist.selected} · Gabarito ${q.correct}`;
+        document.getElementById('q-feedback-text').textContent = hist.feedback || q.explanation;
+      } else {
+        fb.classList.add('hidden');
+      }
+    }
+
+    function renderPerformance() {
+      const uid = state.user?.email || 'guest';
+      document.getElementById('perf-storage-notice').textContent = uid === 'guest'
+        ? 'Modo Visitante: estatísticas salvas apenas nesta sessão (faça login para salvar no seu histórico).'
+        : `Histórico salvo para ${state.user.name} (${state.user.email}).`;
+
+      // 1. Objective questions
+      const qEntries = Object.entries(state.questionsHistory);
+      const qTotal = qEntries.length;
+      const qCorrect = qEntries.filter(([, v]) => v.isCorrect).length;
+      const qWrong = qTotal - qCorrect;
+      const qRate = qTotal ? Math.round((qCorrect / qTotal) * 100) : 0;
+
+      document.getElementById('kpi-q-total').textContent = qTotal;
+      document.getElementById('kpi-q-correct').textContent = qCorrect;
+      document.getElementById('kpi-q-wrong').textContent = qWrong;
+      document.getElementById('kpi-q-rate').textContent = `${qRate}%`;
+
+      // 2. Essays
+      const eList = state.essaysHistory;
+      document.getElementById('kpi-e-count').textContent = eList.length;
+      if (eList.length > 0) {
+        const avg = Math.round(eList.reduce((acc, e) => acc + e.total, 0) / eList.length);
+        document.getElementById('kpi-e-avg').textContent = avg;
+        document.getElementById('kpi-e-last').textContent = eList[eList.length - 1].total;
+
+        const compTotals = { C1: 0, C2: 0, C3: 0, C4: 0, C5: 0 };
+        eList.forEach(e => (e.competencies || []).forEach(c => { compTotals[c.id] = (compTotals[c.id] || 0) + c.score; }));
+        const weakest = Object.entries(compTotals).sort((a, b) => a[1] - b[1])[0];
+        document.getElementById('kpi-e-weak-comp').textContent = weakest ? `${weakest[0]} (${Math.round(weakest[1] / eList.length)}/200)` : '—';
+      } else {
+        document.getElementById('kpi-e-avg').textContent = '—';
+        document.getElementById('kpi-e-last').textContent = '—';
+        document.getElementById('kpi-e-weak-comp').textContent = '—';
+      }
+
+      // Essay chart
+      const eCtx = document.getElementById('essay-evolution-chart').getContext('2d');
+      if (state.essayChart) state.essayChart.destroy();
+      state.essayChart = new Chart(eCtx, {
+        type: 'line',
+        data: {
+          labels: eList.map((_, i) => `Redação ${i + 1}`),
+          datasets: [{ label: 'Nota Estimada', data: eList.map(e => e.total), borderColor: '#f59e0b', backgroundColor: 'rgba(245,158,11,0.2)', tension: 0.3, fill: true }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 0, max: 1000, ticks: { color: '#94a3b8' } }, x: { ticks: { color: '#94a3b8' } } } }
+      });
+
+      // Subject chart
+      const subjects = ['Matemática', 'Física', 'História', 'Geografia', 'Biologia', 'Português'];
+      const corrBySub = subjects.map(s => qEntries.filter(([id, v]) => { const q = state.questions.find(i => i.id == id); return q && q.subject === s && v.isCorrect; }).length);
+      const errBySub = subjects.map(s => qEntries.filter(([id, v]) => { const q = state.questions.find(i => i.id == id); return q && q.subject === s && !v.isCorrect; }).length);
+      const pCtx = document.getElementById('performance-chart').getContext('2d');
+      if (state.perfChart) state.perfChart.destroy();
+      state.perfChart = new Chart(pCtx, {
+        type: 'bar',
+        data: {
+          labels: subjects,
+          datasets: [
+            { label: 'Acertos', data: corrBySub, backgroundColor: '#10b981' },
+            { label: 'Erros', data: errBySub, backgroundColor: '#f43f5e' }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { stepSize: 1, color: '#94a3b8' } }, x: { ticks: { color: '#94a3b8' } } } }
+      });
+
+      // Essay History list
+      document.getElementById('essay-history-list').innerHTML = eList.length
+        ? [...eList].reverse().map(e => `<div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 text-xs flex justify-between"><div><p class="font-bold text-white">${e.theme}</p><span class="text-slate-400">${e.date} · ${e.word_count} palavras</span></div><strong class="text-amber-300 text-sm">${e.total}/1000</strong></div>`).join('')
+        : '<p class="text-xs text-slate-400">Nenhuma redação corrigida ainda.</p>';
+
+      // Mistakes list
+      const wrongQ = qEntries.filter(([, v]) => !v.isCorrect);
+      document.getElementById('mistakes-list').innerHTML = wrongQ.length
+        ? wrongQ.map(([id, v]) => { const q = state.questions.find(i => i.id == id); return q ? `<div class="p-3 rounded-xl bg-slate-900/90 border border-rose-500/30 text-xs"><strong class="text-amber-300">${q.subject}</strong> · Marcada ${v.selected} (Correta: ${q.correct})<p class="text-slate-300 mt-1">${q.text}</p></div>` : ''; }).join('')
+        : '<p class="text-xs text-slate-400">Nenhum erro em questões objetivas até o momento.</p>';
+    }
+
+    function renderChat() {
+      const c = document.getElementById('chat-messages');
+      c.innerHTML = '';
+      state.chatMessages.forEach(m => {
+        const isAI = m.sender === 'ai';
+        const row = document.createElement('div');
+        row.className = `flex ${isAI ? 'justify-start' : 'justify-end'}`;
+        const box = document.createElement('div');
+        box.className = isAI
+          ? 'max-w-[85%] rounded-2xl bg-slate-900 border border-slate-700 p-3.5 text-xs sm:text-sm text-slate-100 space-y-2'
+          : 'max-w-[80%] rounded-2xl bg-indigo-600 text-white p-3.5 text-xs sm:text-sm';
+        box.innerHTML = `<p class="whitespace-pre-wrap leading-relaxed">${m.text}</p>`;
+        if (isAI) {
+          const bar = document.createElement('div');
+          bar.className = 'flex items-center justify-between pt-1 border-t border-slate-800 text-[10px] text-slate-400';
+          bar.innerHTML = `<span>${m.source || 'Professor IA'}</span>`;
+          const sp = document.createElement('button');
+          sp.type = 'button';
+          sp.className = 'text-emerald-400 font-semibold';
+          sp.textContent = '🔊 Ouvir';
+          sp.addEventListener('click', () => speakText(m.text));
+          bar.appendChild(sp);
+          box.appendChild(bar);
+        }
+        row.appendChild(box);
+        c.appendChild(row);
+      });
+      c.scrollTop = c.scrollHeight;
+    }
+
+    async function sendChat(text) {
+      if (!text.trim()) return;
+      state.chatMessages.push({ id: Date.now() + '_u', sender: 'user', text });
+      renderChat();
+      const mode = document.getElementById('chat-mode-select').value;
+      try {
+        const resp = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ prompt: text, mode, tone: state.tone, age_verified_16: state.ageVerified16, email_verified: state.emailVerified })
+        });
+        const data = await resp.json();
+        state.chatMessages.push({ id: Date.now() + '_a', sender: 'ai', text: data.reply, source: data.source });
+        renderChat();
+        if (state.autoSpeak) speakText(data.reply);
+      } catch (e) {
+        showToast('Erro de comunicação com o Professor IA.', 'error');
+      }
+    }
+
+    // ==========================================
+    // INIT
+    // ==========================================
+    document.addEventListener('DOMContentLoaded', async () => {
+      if (window.lucide) lucide.createIcons();
+      if (window.pdfjsLib) window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+
+      // Load questions from Python server
+      try {
+        const qr = await fetch('/api/questions');
+        if (qr.ok) state.questions = (await qr.json()).questions;
+      } catch (e) {}
+
+      renderQuestion();
+      renderChat();
+
+      // Check existing user
+      try {
+        const u = JSON.parse(localStorage.getItem('enem_user') || 'null');
+        if (u && u.name) {
+          state.user = u;
+          state.emailVerified = Boolean(u.emailVerified);
+          document.getElementById('entry-screen').classList.add('hidden');
+          document.getElementById('header-user-label').textContent = u.name.split(' ')[0];
+          await loadHistoryFromServer();
+        }
+      } catch (e) {}
+
+      // Entry Email Code + Login
+      document.getElementById('entry-send-code-btn').addEventListener('click', async () => {
+        const email = document.getElementById('entry-email').value.trim();
+        if (!email) { showToast('Digite seu e-mail primeiro.', 'error'); return; }
+        const r = await fetch('/api/send-email-code', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email })
+        });
+        const d = await r.json();
+        if (!r.ok) { showToast(d.error || 'Erro ao enviar código.', 'error'); return; }
+        if (d.demo_code) document.getElementById('entry-email-code').value = d.demo_code;
+        showToast(d.message, 'info');
+      });
+
+      document.getElementById('entry-login-form').addEventListener('submit', async e => {
+        e.preventDefault();
+        const name = document.getElementById('entry-name').value.trim();
+        const email = document.getElementById('entry-email').value.trim();
+        const code = document.getElementById('entry-email-code').value.trim();
+        const vr = await fetch('/api/verify-email-code', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, code })
+        });
+        const vd = await vr.json();
+        if (!vr.ok || !vd.verified) { showToast(vd.error || 'Código de e-mail inválido.', 'error'); return; }
+        state.emailVerified = true;
+        state.user = { name, email, emailVerified: true };
+        try { localStorage.setItem('enem_user', JSON.stringify(state.user)); } catch (err) {}
+        document.getElementById('entry-screen').classList.add('hidden');
+        document.getElementById('header-user-label').textContent = name.split(' ')[0];
+        await loadHistoryFromServer();
+        showToast(`Bem-vindo(a), ${name}! E-mail verificado.`, 'success');
+      });
+
+      document.getElementById('entry-guest-btn').addEventListener('click', () => {
+        state.user = { name: 'Visitante', email: 'guest' };
+        document.getElementById('entry-screen').classList.add('hidden');
+        document.getElementById('header-user-label').textContent = 'Visitante';
+        showToast('Modo visitante: os dados ficam apenas nesta sessão.', 'info');
+      });
+
+      // Tabs
+      document.querySelectorAll('.nav-btn, .nav-btn-mobile').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+      // Audio Controls
+      document.getElementById('topbar-voice-select').value = state.voiceName;
+      document.getElementById('topbar-voice-select').addEventListener('change', e => {
+        state.voiceName = e.target.value;
+        state.voiceGender = state.voiceName.startsWith('fem') ? 'female' : (state.voiceName.startsWith('neutra') ? 'neutral' : 'male');
+        try { localStorage.setItem('enem_voice_name', state.voiceName); } catch (err) {}
+        speakText('Voz selecionada para suas explicações do ENEM.');
+      });
+
+      const speedSel = document.getElementById('player-speed-select');
+      speedSel.value = state.voiceRate.toFixed(2);
+      speedSel.addEventListener('change', () => {
+        state.voiceRate = parseFloat(speedSel.value);
+        if (state.activeAudioEl) state.activeAudioEl.playbackRate = state.voiceRate;
+        try { localStorage.setItem('enem_voice_rate', String(state.voiceRate)); } catch (e) {}
+      });
+
+      document.getElementById('autospeak-label').textContent = state.autoSpeak ? 'Auto-Áudio: ON' : 'Auto-Áudio: OFF';
+      document.getElementById('toggle-autospeak-btn').addEventListener('click', () => {
+        state.autoSpeak = !state.autoSpeak;
+        document.getElementById('autospeak-label').textContent = state.autoSpeak ? 'Auto-Áudio: ON' : 'Auto-Áudio: OFF';
+        if (!state.autoSpeak) stopAudioPlayer();
+        try { localStorage.setItem('enem_auto_speak', state.autoSpeak ? '1' : '0'); } catch (e) {}
+      });
+      document.getElementById('quick-stop-voice-btn').addEventListener('click', stopAudioPlayer);
+
+      function applyToneUI() {
+        const btn = document.getElementById('toggle-tone-btn');
+        const isRigido = state.tone === 'rigido';
+        document.getElementById('tone-emoji').textContent = isRigido ? '🔥' : '🎓';
+        document.getElementById('tone-label').textContent = isRigido ? 'Modo: Rígido (+16)' : 'Modo: Calmo';
+        btn.className = isRigido
+          ? 'flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition bg-rose-500/20 text-rose-300 border border-rose-500/40'
+          : 'flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition bg-indigo-500/20 text-indigo-300 border border-indigo-500/40';
+      }
+
+      document.getElementById('toggle-tone-btn').addEventListener('click', () => {
+        if (state.tone === 'rigido') {
+          state.tone = 'calmo';
+          applyToneUI();
+          showToast('Modo Calmo ativado.', 'info');
+          return;
+        }
+        if (state.blockedMinor) {
+          showToast('Acesso bloqueado: menores de 16 anos só podem usar o Modo Calmo.', 'error');
+          return;
+        }
+        if (state.ageVerified16 && state.emailVerified) {
+          state.tone = 'rigido';
+          applyToneUI();
+          showToast('Modo Rígido (+16) ativado!', 'info');
+          return;
+        }
+        document.getElementById('rigido-email-box').classList.toggle('hidden', state.emailVerified);
+        document.getElementById('age-verify-modal').classList.remove('hidden');
+      });
+
+      document.getElementById('rigido-send-code-btn').addEventListener('click', async () => {
+        const email = document.getElementById('rigido-email-input').value.trim();
+        if (!email) { showToast('Informe seu e-mail.', 'error'); return; }
+        const r = await fetch('/api/send-email-code', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email })
+        });
+        const d = await r.json();
+        if (!r.ok) { showToast(d.error || 'Erro ao enviar código.', 'error'); return; }
+        if (d.demo_code) document.getElementById('rigido-code-input').value = d.demo_code;
+        showToast(d.message, 'info');
+      });
+
+      document.getElementById('close-age-modal').addEventListener('click', () => document.getElementById('age-verify-modal').classList.add('hidden'));
+      
+    document.getElementById('age-birth-input')?.addEventListener('input', (e) => {
+      const y = parseInt(e.target.value, 10);
+      const pv = document.getElementById('age-year-preview');
+      if (!pv) return;
+      const curY = new Date().getFullYear();
+      if (isNaN(y) || y < 1920 || y > curY) {
+        pv.textContent = 'Digite seu ano de nascimento com 4 dígitos (ex.: 2005).';
+        pv.className = 'text-[11px] text-slate-400 mt-1';
+        return;
+      }
+      const calcAge = curY - y;
+      if (calcAge >= 16) {
+        pv.textContent = `Idade calculada: ${calcAge} anos — elegível para o Modo Rígido (+16).`;
+        pv.className = 'text-[11px] text-emerald-300 mt-1';
+      } else {
+        pv.textContent = `Idade calculada: ${calcAge} anos — apenas Modo Calmo permitido para menores de 16 anos.`;
+        pv.className = 'text-[11px] text-amber-300 mt-1';
+      }
+    });
+    document.getElementById('age-verify-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!state.emailVerified) {
+          const email = document.getElementById('rigido-email-input').value.trim();
+          const code = document.getElementById('rigido-code-input').value.trim();
+          const vr = await fetch('/api/verify-email-code', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, code })
+          });
+          const vd = await vr.json();
+          if (!vr.ok || !vd.verified) {
+            showToast(vd.error || 'Confirme o código enviado ao e-mail primeiro.', 'error');
+            return;
+          }
+          state.emailVerified = true;
+        }
+        const birthYear = parseInt(document.getElementById('age-birth-input').value, 10);
+        const curYear = new Date().getFullYear();
+        if (isNaN(birthYear) || birthYear < 1920 || birthYear > curYear) {
+          showToast('Informe um ano de nascimento válido (ex.: 2005).', 'error');
+          return;
+        }
+        let age = curYear - birthYear;
+        try {
+          const ar = await fetch('/api/verify-age', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              birth_year: birthYear,
+              email: document.getElementById('rigido-email-input').value.trim() || state.user.email || '',
+              name: state.user.name || ''
+            })
+          });
+          const ad = await ar.json();
+          if (ar.ok && typeof ad.age === 'number') {
+            age = ad.age;
+          }
+        } catch (err) {}
+        document.getElementById('age-verify-modal').classList.add('hidden');
+        if (age < 16 || isNaN(age)) {
+          state.blockedMinor = true;
+          state.ageVerified16 = false;
+          state.tone = 'calmo';
+          applyToneUI();
+          showToast('Bloqueado para menores de 16 anos. Você continuará no Modo Calmo.', 'error');
+        } else {
+          state.ageVerified16 = true;
+          state.tone = 'rigido';
+          applyToneUI();
+          showToast('E-mail e idade (+16) confirmados. Modo Rígido ativado!', 'success');
+        }
+      });
+
+      // Essay Editor
+      const essayInput = document.getElementById('essay-input');
+      essayInput.addEventListener('input', () => {
+        const val = essayInput.value.trim();
+        const words = val ? val.split(/\s+/).length : 0;
+        const paras = val ? val.split('\n').filter(l => l.trim()).length : 0;
+        document.getElementById('essay-stats').textContent = `${words} palavras · ${paras} parágrafos`;
+      });
+
+      document.getElementById('shuffle-themes-btn').addEventListener('click', () => {
+        const themes = [
+          'Desafios para a valorização da educação pública no Brasil',
+          'Invisibilidade do trabalho de cuidado realizado pela mulher',
+          'Impactos da inteligência artificial no mercado de trabalho brasileiro',
+          'Caminhos para combater a intolerância religiosa no Brasil',
+          'O estigma associado às doenças mentais na sociedade brasileira',
+          'Desafios da segurança alimentar e combate à fome no Brasil'
+        ].sort(() => Math.random() - 0.5);
+        document.getElementById('essay-theme').innerHTML = themes.map(t => `<option value="${t}">${t}</option>`).join('');
+      });
+
+      document.getElementById('load-sample-essay-btn').addEventListener('click', () => {
+        essayInput.value = `A educação pública no Brasil enfrenta desafios estruturais históricos. O governo, precisa investir mais nas escolas mas falta planejamento.\n\nAlém disso agente percebe que muitos jovens desistem de estudar por falta de estrutura. Concerteza isso gera menas oportunidades.\n\nPortanto é necessário que o Ministério da Educação tome medidas urgentes a partir de investimentos escolares`;
+        essayInput.dispatchEvent(new Event('input'));
+      });
+
+      document.getElementById('clear-essay-btn').addEventListener('click', () => {
+        essayInput.value = '';
+        essayInput.dispatchEvent(new Event('input'));
+        document.getElementById('essay-result-panel').classList.add('hidden');
+        document.getElementById('essay-improve-panel').classList.add('hidden');
+      });
+
+      document.getElementById('analyze-essay-btn').addEventListener('click', async () => {
+        const text = essayInput.value.trim();
+        const theme = document.getElementById('essay-theme').value;
+        if (text.length < 20) { showToast('Escreva pelo menos algumas frases para corrigir.', 'error'); return; }
+        const resp = await fetch('/api/essay', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text, theme, tone: state.tone, age_verified_16: state.ageVerified16, email_verified: state.emailVerified })
+        });
+        const data = await resp.json();
+        if (!resp.ok) { showToast(data.error || 'Erro na correção.', 'error'); return; }
+        renderEssayResult(data);
+      });
+
+      document.getElementById('improve-essay-btn').addEventListener('click', async () => {
+        const text = essayInput.value.trim();
+        const theme = document.getElementById('essay-theme').value;
+        if (text.length < 20) { showToast('Escreva sua redação antes de solicitar melhorias.', 'error'); return; }
+        const resp = await fetch('/api/improve-essay', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text, theme })
+        });
+        const data = await resp.json();
+        document.getElementById('essay-improve-panel').classList.remove('hidden');
+        document.getElementById('improve-original-text').textContent = data.original;
+        document.getElementById('improve-revised-text').textContent = data.improved;
+        document.getElementById('improve-notes-list').innerHTML = (data.notes || []).map(n => `<li>${n}</li>`).join('');
+      });
+
+      document.getElementById('apply-improved-btn').addEventListener('click', () => {
+        essayInput.value = document.getElementById('improve-revised-text').textContent;
+        essayInput.dispatchEvent(new Event('input'));
+        showToast('Sugestão aplicada ao seu editor.', 'success');
+      });
+
+      document.getElementById('speak-essay-summary-btn').addEventListener('click', () => {
+        if (state.lastEssayResult) speakText(state.lastEssayResult.comment);
+      });
+      document.getElementById('speak-essay-full-btn').addEventListener('click', () => {
+        if (!state.lastEssayResult) return;
+        const r = state.lastEssayResult;
+        const full = `${r.comment} ` + r.competencies.map(c => `${c.name}, nota ${c.score} de 200. ${c.justification}`).join(' ');
+        speakText(full);
+      });
+
+      document.getElementById('close-comp-modal').addEventListener('click', () => document.getElementById('comp-detail-modal').classList.add('hidden'));
+
+      // Essay Photo Preview
+      document.getElementById('essay-photo-input').addEventListener('change', e => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        document.getElementById('essay-photo-name').textContent = f.name;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const prev = document.getElementById('essay-photo-preview');
+          prev.src = ev.target.result;
+          prev.classList.remove('hidden');
+        };
+        reader.readAsDataURL(f);
+      });
+
+      // Questions
+      document.querySelectorAll('.subject-pill').forEach(p => p.addEventListener('click', () => {
+        state.subjectFilter = p.dataset.subject;
+        state.currentQuestionIndex = 0;
+        document.querySelectorAll('.subject-pill').forEach(x => x.className = x.dataset.subject === state.subjectFilter ? 'subject-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-950' : 'subject-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-800/80 text-slate-300');
+        renderQuestion();
+      }));
+      document.getElementById('prev-q-btn').addEventListener('click', () => { const l = getFilteredQuestions().length; state.currentQuestionIndex = (state.currentQuestionIndex - 1 + l) % l; renderQuestion(); });
+      document.getElementById('next-q-btn').addEventListener('click', () => { const l = getFilteredQuestions().length; state.currentQuestionIndex = (state.currentQuestionIndex + 1) % l; renderQuestion(); });
+      document.getElementById('hint-q-btn').addEventListener('click', () => {
+        const q = getFilteredQuestions()[state.currentQuestionIndex];
+        const hintBox = document.getElementById('q-hint-box');
+        const hintText = document.getElementById('q-hint-text');
+        const exp = (q.explanation || '').trim();
+        hintText.textContent = exp ? `Dica: ${exp.split('.')[0]}.` : `Releia o enunciado de ${q.subject} e elimine as alternativas incompatíveis.`;
+        hintBox.classList.toggle('hidden');
+      });
+      document.getElementById('reveal-cola-btn').addEventListener('click', () => {
+        const q = getFilteredQuestions()[state.currentQuestionIndex];
+        state.selectedOption = q.correct;
+        document.getElementById('q-hint-text').textContent = `Cola aplicada: alternativa ${q.correct} (${q.options[q.correct]}). Clique em "Responder Questão" para confirmar e ver a explicação completa.`;
+        renderQuestion();
+      });
+      document.getElementById('check-q-btn').addEventListener('click', async () => {
+        const q = getFilteredQuestions()[state.currentQuestionIndex];
+        if (!state.selectedOption) { showToast('Selecione A, B, C ou D primeiro.', 'error'); return; }
+        try {
+          const resp = await fetch('/api/check', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ question_id: q.id, selected: state.selectedOption, tone: state.tone, age_verified_16: state.ageVerified16, email_verified: state.emailVerified, question: q })
+          });
+          const res = await resp.json();
+          if (!resp.ok) { showToast(res.error || 'Erro ao corrigir questão.', 'error'); return; }
+          state.questionsHistory[q.id] = { selected: state.selectedOption, correct: q.correct, isCorrect: res.is_correct, feedback: res.feedback };
+          renderQuestion();
+          updateSidebarAccuracy();
+          syncHistoryToServer();
+          if (state.autoSpeak) speakText(res.feedback);
+        } catch (err) {
+          showToast('Falha de conexão ao corrigir a questão.', 'error');
+        }
+      });
+      document.getElementById('speak-q-feedback-btn').addEventListener('click', () => speakText(document.getElementById('q-feedback-text').textContent));
+      document.getElementById('ask-about-q-btn').addEventListener('click', () => {
+        const q = getFilteredQuestions()[state.currentQuestionIndex];
+        switchTab('chat');
+        sendChat(`Explique detalhadamente esta questão de ${q.subject}: ${q.text}`);
+      });
+
+      // Add Question
+      document.getElementById('open-add-question-btn').addEventListener('click', () => document.getElementById('add-question-modal').classList.remove('hidden'));
+      document.getElementById('close-add-q-modal').addEventListener('click', () => document.getElementById('add-question-modal').classList.add('hidden'));
+      document.getElementById('add-question-form').addEventListener('submit', e => {
+        e.preventDefault();
+        state.questions.unshift({
+          id: Date.now(),
+          subject: document.getElementById('new-q-subject').value,
+          text: document.getElementById('new-q-text').value.trim(),
+          options: { A: document.getElementById('new-q-opt-a').value, B: document.getElementById('new-q-opt-b').value, C: document.getElementById('new-q-opt-c').value, D: document.getElementById('new-q-opt-d').value },
+          correct: document.getElementById('new-q-correct').value,
+          explanation: document.getElementById('new-q-exp').value || 'Consulte a resolução com o Professor IA.'
+        });
+        document.getElementById('add-question-modal').classList.add('hidden');
+        state.currentQuestionIndex = 0;
+        renderQuestion();
+      });
+
+      // Photo & PDF Analysis with Verification Step
+      document.getElementById('exam-file-input').addEventListener('change', async e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        document.getElementById('exam-preview-box').classList.remove('hidden');
+        document.getElementById('exam-file-name').textContent = file.name;
+        if (file.type.startsWith('image/')) {
+          state.uploadedFileType = 'image';
+          state.uploadedImageMime = file.type;
+          document.getElementById('exam-pdf-controls').classList.add('hidden');
+          const reader = new FileReader();
+          reader.onload = async ev => {
+            document.getElementById('exam-image-preview').src = ev.target.result;
+            document.getElementById('exam-image-preview').classList.remove('hidden');
+            state.uploadedImageBase64 = ev.target.result.split(',')[1];
+            const pr = await fetch('/api/parse-file', {
+              method: 'POST', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ file_type: 'image', file_base64: state.uploadedImageBase64, mime_type: file.type })
+            });
+            const pd = await pr.json();
+            document.getElementById('file-extracted-text').value = pd.extracted_text || '';
+          };
+          reader.readAsDataURL(file);
+        } else if (file.type === 'application/pdf') {
+          state.uploadedFileType = 'pdf';
+          document.getElementById('exam-image-preview').classList.add('hidden');
+          document.getElementById('exam-pdf-controls').classList.remove('hidden');
+          const buf = await file.arrayBuffer();
+          state.pdfDoc = await window.pdfjsLib.getDocument({ data: buf }).promise;
+          state.pdfTotalPages = state.pdfDoc.numPages;
+          state.pdfPageNum = 1;
+          const page = await state.pdfDoc.getPage(1);
+          const content = await page.getTextContent();
+          document.getElementById('file-extracted-text').value = content.items.map(i => i.str).join(' ');
+          document.getElementById('pdf-page-info').textContent = `Página 1 de ${state.pdfTotalPages}`;
+        }
+      });
+
+      document.getElementById('pdf-prev-page').addEventListener('click', async () => {
+        if (!state.pdfDoc || state.pdfPageNum <= 1) return;
+        state.pdfPageNum--;
+        const page = await state.pdfDoc.getPage(state.pdfPageNum);
+        const content = await page.getTextContent();
+        document.getElementById('file-extracted-text').value = content.items.map(i => i.str).join(' ');
+        document.getElementById('pdf-page-info').textContent = `Página ${state.pdfPageNum} de ${state.pdfTotalPages}`;
+      });
+      document.getElementById('pdf-next-page').addEventListener('click', async () => {
+        if (!state.pdfDoc || state.pdfPageNum >= state.pdfTotalPages) return;
+        state.pdfPageNum++;
+        const page = await state.pdfDoc.getPage(state.pdfPageNum);
+        const content = await page.getTextContent();
+        document.getElementById('file-extracted-text').value = content.items.map(i => i.str).join(' ');
+        document.getElementById('pdf-page-info').textContent = `Página ${state.pdfPageNum} de ${state.pdfTotalPages}`;
+      });
+      document.getElementById('clear-exam-file-btn').addEventListener('click', () => {
+        state.uploadedFileType = null; state.uploadedImageBase64 = null; state.pdfDoc = null;
+        document.getElementById('exam-preview-box').classList.add('hidden');
+        document.getElementById('file-extracted-text').value = '';
+      });
+      document.getElementById('analyze-file-btn').addEventListener('click', async () => {
+        const text = document.getElementById('file-extracted-text').value.trim();
+        const subject = document.getElementById('file-subject-select').value;
+        const marked = document.getElementById('file-marked-select').value;
+        const resp = await fetch('/api/analyze-file', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ file_type: state.uploadedFileType || 'text', file_base64: state.uploadedImageBase64 || '', mime_type: state.uploadedImageMime || 'image/jpeg', subject, marked, text })
+        });
+        const data = await resp.json();
+        document.getElementById('file-result-text').textContent = data.analysis;
+        if (state.autoSpeak) speakText(data.analysis);
+      });
+      document.getElementById('speak-file-result-btn').addEventListener('click', () => speakText(document.getElementById('file-result-text').textContent));
+
+      // Chat
+      document.getElementById('chat-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const inp = document.getElementById('chat-input');
+        const v = inp.value.trim();
+        if (!v) return;
+        inp.value = '';
+        sendChat(v);
+      });
+
+      // Settings (Server-side secure key storage)
+      async function openSettings() {
+        const r = await fetch('/api/config');
+        if (r.ok) {
+          const d = await r.json();
+          document.getElementById('status-gemini').textContent = d.has_gemini ? '(Configurada no servidor ✓)' : '(Não configurada)';
+          document.getElementById('status-eleven').textContent = d.has_elevenlabs ? '(Configurada no servidor ✓)' : '(Não configurada)';
+          document.getElementById('status-openai').textContent = d.has_openai ? '(Configurada no servidor ✓)' : '(Não configurada)';
+          if (d.smtp_host && document.getElementById('srv-smtp-host')) document.getElementById('srv-smtp-host').value = d.smtp_host;
+          if (d.smtp_port && document.getElementById('srv-smtp-port')) document.getElementById('srv-smtp-port').value = d.smtp_port;
+          if (d.smtp_user && document.getElementById('srv-smtp-user')) document.getElementById('srv-smtp-user').value = d.smtp_user;
+          try {
+            const dr = await fetch('/api/db-status');
+            if (dr.ok) {
+              const ds = await dr.json();
+              const badge = document.getElementById('status-db-badge');
+              const det = document.getElementById('status-db-details');
+              if (badge) badge.textContent = `SQLite: ${ds.database_file}`;
+              if (det) det.textContent = `Usuários: ${ds.users_count} | Códigos gerados: ${ds.verifications_count} | E-mails verificados: ${ds.verified_emails_count} | SMTP real: ${ds.has_smtp ? 'Ativo' : 'Modo Local (código na tela)'}`;
+            }
+          } catch (e) {}
+        }
+        document.getElementById('settings-modal').classList.remove('hidden');
+      }
+      document.getElementById('open-legal-desktop').addEventListener('click', () => document.getElementById('legal-modal').classList.remove('hidden'));
+      document.getElementById('close-legal-modal').addEventListener('click', () => document.getElementById('legal-modal').classList.add('hidden'));
+      document.getElementById('btn-export-my-data').addEventListener('click', async () => {
+        const uid = encodeURIComponent(state.user?.email || 'guest');
+        const resp = await fetch(`/api/export-data?user_id=${uid}`);
+        const blob = new Blob([await resp.text()], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'meus-dados-enem-ia-pro.json';
+        a.click();
+        showToast('Dados exportados com sucesso.', 'success');
+      });
+      document.getElementById('btn-delete-my-account').addEventListener('click', async () => {
+        const uid = state.user?.email || 'guest';
+        await fetch('/api/delete-account', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ user_id: uid })
+        });
+        state.questionsHistory = {};
+        state.essaysHistory = [];
+        state.user = null;
+        try { localStorage.removeItem('enem_user'); } catch (e) {}
+        document.getElementById('legal-modal').classList.add('hidden');
+        document.getElementById('entry-screen').classList.remove('hidden');
+        document.getElementById('header-user-label').textContent = 'Entrar';
+        showToast('Conta e histórico excluídos com segurança.', 'info');
+      });
+      document.getElementById('open-settings-desktop').addEventListener('click', openSettings);
+      document.getElementById('open-settings-mobile').addEventListener('click', openSettings);
+      document.getElementById('close-settings-modal').addEventListener('click', () => document.getElementById('settings-modal').classList.add('hidden'));
+      document.getElementById('test-voice-settings-btn')?.addEventListener('click', () => {
+        speakText('Olá! A voz da inteligência artificial do ENEM IA PRO está ativa e funcionando perfeitamente.');
+      });
+
+      document.getElementById('save-settings-btn').addEventListener('click', async () => {
+        const g = document.getElementById('srv-gemini-key').value.trim();
+        const el = document.getElementById('srv-eleven-key').value.trim();
+        const oa = document.getElementById('srv-openai-key').value.trim();
+        const sh = document.getElementById('srv-smtp-host')?.value.trim() || '';
+        const sp = document.getElementById('srv-smtp-port')?.value.trim() || '587';
+        const su = document.getElementById('srv-smtp-user')?.value.trim() || '';
+        const spw = document.getElementById('srv-smtp-pass')?.value.trim() || '';
+        await fetch('/api/config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            gemini_key: g || '__KEEP__',
+            eleven_key: el || '__KEEP__',
+            openai_key: oa || '__KEEP__',
+            smtp_host: sh || '__KEEP__',
+            smtp_port: sp || '587',
+            smtp_user: su || '__KEEP__',
+            smtp_pass: spw || '__KEEP__'
+          })
+        });
+        document.getElementById('srv-gemini-key').value = '';
+        document.getElementById('srv-eleven-key').value = '';
+        document.getElementById('srv-openai-key').value = '';
+        document.getElementById('settings-modal').classList.add('hidden');
+        showToast('Chaves salvas com segurança no servidor!', 'success');
+      });
+
+      // Login & Feedback modals
+      document.getElementById('open-login-btn').addEventListener('click', () => {
+        const u = state.user || { name: 'Visitante', email: 'guest' };
+        document.getElementById('account-info-box').innerHTML = `<p><strong>Usuário:</strong> ${u.name}</p><p><strong>E-mail:</strong> ${u.email}</p>`;
+        document.getElementById('login-modal').classList.remove('hidden');
+      });
+      document.getElementById('close-login-modal').addEventListener('click', () => document.getElementById('login-modal').classList.add('hidden'));
+      document.getElementById('logout-btn').addEventListener('click', () => {
+        try { localStorage.removeItem('enem_user'); } catch (e) {}
+        state.user = null;
+        document.getElementById('login-modal').classList.add('hidden');
+        document.getElementById('entry-screen').classList.remove('hidden');
+      });
+
+      document.getElementById('open-feedback-desktop').addEventListener('click', () => document.getElementById('feedback-modal').classList.remove('hidden'));
+      document.getElementById('close-feedback-modal').addEventListener('click', () => document.getElementById('feedback-modal').classList.add('hidden'));
+      document.getElementById('feedback-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const msg = document.getElementById('feedback-msg').value.trim();
+        const d = document.createElement('div');
+        d.className = 'p-2 rounded-lg bg-emerald-950/30 border border-emerald-500/30 text-emerald-200';
+        d.textContent = `Enviado: "${msg}"`;
+        document.getElementById('feedback-history').prepend(d);
+        document.getElementById('feedback-msg').value = '';
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,181 @@
+name: "ENEM IA PRO Beta 2.2 - Build Computador e Mobile"
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+jobs:
+  test-and-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Instalar dependencias e rodar testes
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          python -m py_compile db.py enem_core.py app.py enem_app_native.py tests/test_suite.py
+          python tests/test_suite.py
+
+  build-windows-exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Instalar dependencias e PyInstaller
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt pyinstaller
+      - name: Gerar ENEM_IA_PRO.exe (onedir + version-info)
+        run: |
+          python -m PyInstaller --noconfirm --onedir --windowed --icon="static/icon.ico" --version-file="desktop/version_info.txt" --name "ENEM_IA_PRO" --hidden-import=db --hidden-import=enem_core --add-data "static;static" enem_app_native.py
+      - name: Assinar digitalmente (opcional se certificado configurado)
+        env:
+          WINDOWS_CERT_PFX: ${{ secrets.WINDOWS_CERT_PFX }}
+          WINDOWS_CERT_PASS: ${{ secrets.WINDOWS_CERT_PASS }}
+        shell: pwsh
+        run: |
+          if (-not [string]::IsNullOrWhiteSpace($env:WINDOWS_CERT_PFX)) {
+            $certBytes = [Convert]::FromBase64String($env:WINDOWS_CERT_PFX)
+            $certPath = "$env:TEMP\cert.pfx"
+            [IO.File]::WriteAllBytes($certPath, $certBytes)
+            $signtool = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\*\x64\signtool.exe" | Select-Object -First 1
+            if ($signtool) {
+              & $signtool.FullName sign /f $certPath /p $env:WINDOWS_CERT_PASS /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 "dist\ENEM_IA_PRO\ENEM_IA_PRO.exe"
+            }
+            Remove-Item $certPath -Force -ErrorAction SilentlyContinue
+          } else {
+            Write-Host "Sem certificado WINDOWS_CERT_PFX configurado; prosseguindo sem assinatura."
+          }
+      - name: Montar pacote completo Windows (compativel com Smart App Control)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "dist\ENEM_IA_PRO_Windows" | Out-Null
+          Copy-Item -Recurse -Force "dist\ENEM_IA_PRO" "dist\ENEM_IA_PRO_Windows\ENEM_IA_PRO"
+          Copy-Item -Force "desktop\Abrir ENEM IA PRO (Sem Bloqueio).bat" "dist\ENEM_IA_PRO_Windows\"
+          Copy-Item -Force "desktop\Iniciar ENEM IA PRO.bat" "dist\ENEM_IA_PRO_Windows\"
+          Copy-Item -Force "desktop\Desbloquear Windows.ps1" "dist\ENEM_IA_PRO_Windows\"
+          Copy-Item -Force "desktop\Instalar Atalho Windows.ps1" "dist\ENEM_IA_PRO_Windows\"
+          Copy-Item -Force "enem_app_native.py","app.py","enem_core.py","db.py","requirements.txt" "dist\ENEM_IA_PRO_Windows\"
+          Copy-Item -Recurse -Force "static" "dist\ENEM_IA_PRO_Windows\static"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Computador-Windows-EXE
+          path: dist/ENEM_IA_PRO_Windows
+
+  build-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Instalar dependencias e PyInstaller
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt pyinstaller
+      - name: Gerar pacote Linux
+        run: |
+          python -m PyInstaller --noconfirm --onedir --name "ENEM_IA_PRO_Linux" --hidden-import=db --hidden-import=enem_core --add-data "static:static" enem_app_native.py
+          mkdir -p dist/ENEM_IA_PRO_Linux_Pkg
+          cp -r dist/ENEM_IA_PRO_Linux dist/ENEM_IA_PRO_Linux_Pkg/
+          cp desktop/ENEM_IA_PRO.desktop dist/ENEM_IA_PRO_Linux_Pkg/
+          cp enem_app_native.py app.py enem_core.py db.py requirements.txt dist/ENEM_IA_PRO_Linux_Pkg/
+          cp -r static dist/ENEM_IA_PRO_Linux_Pkg/
+          chmod +x dist/ENEM_IA_PRO_Linux_Pkg/ENEM_IA_PRO_Linux/ENEM_IA_PRO_Linux
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Computador-Linux
+          path: dist/ENEM_IA_PRO_Linux_Pkg
+
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Instalar dependencias e PyInstaller
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt pyinstaller
+      - name: Converter icone e gerar app macOS
+        run: |
+          mkdir -p build_icon.iconset
+          sips -z 16 16     static/icon.png --out build_icon.iconset/icon_16x16.png
+          sips -z 32 32     static/icon.png --out build_icon.iconset/icon_16x16@2x.png
+          sips -z 32 32     static/icon.png --out build_icon.iconset/icon_32x32.png
+          sips -z 64 64     static/icon.png --out build_icon.iconset/icon_32x32@2x.png
+          sips -z 128 128   static/icon.png --out build_icon.iconset/icon_128x128.png
+          sips -z 256 256   static/icon.png --out build_icon.iconset/icon_128x128@2x.png
+          sips -z 256 256   static/icon.png --out build_icon.iconset/icon_256x256.png
+          sips -z 512 512   static/icon.png --out build_icon.iconset/icon_256x256@2x.png
+          iconutil -c icns build_icon.iconset -o build_icon.icns
+          python -m PyInstaller --noconfirm --windowed --icon="build_icon.icns" --name "ENEM_IA_PRO" --hidden-import=db --hidden-import=enem_core --add-data "static:static" enem_app_native.py
+          mkdir -p dist/ENEM_IA_PRO_macOS_Pkg
+          cp -R dist/ENEM_IA_PRO.app dist/ENEM_IA_PRO_macOS_Pkg/
+          cp desktop/Iniciar_ENEM_IA_PRO_Mac.command dist/ENEM_IA_PRO_macOS_Pkg/
+          chmod +x dist/ENEM_IA_PRO_macOS_Pkg/Iniciar_ENEM_IA_PRO_Mac.command
+          cp enem_app_native.py app.py enem_core.py db.py requirements.txt dist/ENEM_IA_PRO_macOS_Pkg/
+          cp -r static dist/ENEM_IA_PRO_macOS_Pkg/
+          ditto -c -k --keepParent dist/ENEM_IA_PRO_macOS_Pkg dist/ENEM_IA_PRO_macOS.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Computador-macOS
+          path: dist/ENEM_IA_PRO_macOS.zip
+
+  build-android-apk:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Instalar dependencias Buildozer e Java 17
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git zip unzip openjdk-17-jdk python3-pip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev lld
+          python -m pip install --upgrade pip
+          pip install buildozer cython==0.29.36
+      - name: Cache Buildozer SDK/NDK
+        uses: actions/cache@v4
+        with:
+          path: mobile/android/.buildozer
+          key: buildozer-android-${{ hashFiles('mobile/android/buildozer.spec') }}
+      - name: Preparar fontes Python nativos e gerar APK
+        working-directory: mobile/android
+        run: |
+          cp ../../enem_core.py ../../db.py .
+          cp ../../static/icon.png icon.png
+          yes | buildozer -v android debug
+          APK_FILE=$(ls -1 bin/*.apk | head -n 1)
+          cp "$APK_FILE" "bin/ENEM IA PRO.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Mobile-Android-APK
+          path: mobile/android/bin/ENEM IA PRO.apk
+
+  build-ios-project:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Preparar pacote Python Kivy para Xcode (iOS) com icone e nome ENEM IA PRO
+        run: |
+          mkdir -p mobile_ios_python/app_src mobile_ios_python/AppIcon.appiconset
+          cp mobile/android/main.py enem_core.py db.py mobile_ios_python/app_src/
+          cp static/icon.png mobile_ios_python/app_src/icon.png
+          sips -z 120 120 static/icon.png --out mobile_ios_python/AppIcon.appiconset/icon-60@2x.png
+          sips -z 180 180 static/icon.png --out mobile_ios_python/AppIcon.appiconset/icon-60@3x.png
+          sips -z 1024 1024 static/icon.png --out mobile_ios_python/AppIcon.appiconset/icon-1024.png
+          python3 -c 'import json; open("mobile_ios_python/AppIcon.appiconset/Contents.json","w").write(json.dumps({"images":[{"size":"60x60","idiom":"iphone","filename":"icon-60@2x.png","scale":"2x"},{"size":"60x60","idiom":"iphone","filename":"icon-60@3x.png","scale":"3x"},{"size":"1024x1024","idiom":"ios-marketing","filename":"icon-1024.png","scale":"1x"}],"info":{"version":1,"author":"xcode"}}, indent=2))'
+          cp mobile/ios/build_ios_kivy.sh mobile/ios/Info.plist.snippet mobile_ios_python/
+          chmod +x mobile_ios_python/build_ios_kivy.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Mobile-iOS-ENEM-IA-PRO
+          path: mobile_ios_python
