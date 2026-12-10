@@ -833,4 +833,25 @@ class EnemNativeApp(App):
 
 
 if __name__ == "__main__":
-    EnemNativeApp().run()
+    try:
+        EnemNativeApp().run()
+    except Exception as _fatal_err:
+        import traceback
+        _log_path = os.path.join(db.BASE_DIR, "enem_error.log")
+        try:
+            with open(_log_path, "w", encoding="utf-8") as _lf:
+                _lf.write(traceback.format_exc())
+        except Exception:
+            pass
+        if platform == "win":
+            try:
+                import ctypes
+                ctypes.windll.user32.MessageBoxW(
+                    0,
+                    f"Erro ao iniciar o ENEM IA PRO:\n{_fatal_err}\n\nDetalhes salvos em: {_log_path}",
+                    "ENEM IA PRO Beta 2.2",
+                    0x10,
+                )
+            except Exception:
+                pass
+        raise
