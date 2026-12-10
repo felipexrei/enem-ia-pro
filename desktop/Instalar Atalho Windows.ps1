@@ -1,18 +1,25 @@
-$root = Split-Path -Parent $MyInvocation.MyCommand.Path
-$projRoot = if (Test-Path (Join-Path $root "app.py")) { $root } else { Split-Path -Parent $root }
-$targetBat = Join-Path $projRoot "desktop\Iniciar ENEM IA PRO.bat"
-if (-not (Test-Path $targetBat)) { $targetBat = Join-Path $root "Iniciar ENEM IA PRO.bat" }
-$iconPath = Join-Path $projRoot "static\icon.ico"
-$desktop = [Environment]::GetFolderPath("Desktop")
-$lnkPath = Join-Path $desktop "ENEM IA PRO.lnk"
+$root = Split-Path -Parent $PSScriptRoot
+if (-not (Test-Path (Join-Path $root "enem_app_native.py"))) { $root = $PSScriptRoot }
 
-$wsh = New-Object -ComObject WScript.Shell
-$sc = $wsh.CreateShortcut($lnkPath)
-$sc.TargetPath = $targetBat
-$sc.WorkingDirectory = $projRoot
-if (Test-Path $iconPath) { $sc.IconLocation = $iconPath }
-$sc.Description = "ENEM IA PRO Beta 2.2"
-$sc.Save()
+$shell = New-Object -ComObject WScript.Shell
+$shortcutPath = Join-Path ([Environment]::GetFolderPath("Desktop")) "ENEM IA PRO.lnk"
+$shortcut = $shell.CreateShortcut($shortcutPath)
 
-Write-Host "Atalho criado na Area de Trabalho: $lnkPath" -ForegroundColor Green
-Pause
+$exePath = Join-Path $root "ENEM_IA_PRO\ENEM_IA_PRO.exe"
+$vbsPath = Join-Path $root "desktop\Abrir ENEM IA PRO (Sem Janela CMD).vbs"
+
+if (Test-Path $vbsPath) {
+  $shortcut.TargetPath = "wscript.exe"
+  $shortcut.Arguments = "//nologo `"$vbsPath`""
+} elseif (Test-Path $exePath) {
+  $shortcut.TargetPath = $exePath
+} else {
+  $shortcut.TargetPath = "pythonw.exe"
+  $shortcut.Arguments = "`"$(Join-Path $root 'enem_app_native.py')`""
+}
+
+$shortcut.WorkingDirectory = $root
+$iconIco = Join-Path $root "static\icon.ico"
+if (Test-Path $iconIco) { $shortcut.IconLocation = "$iconIco,0" }
+$shortcut.Save()
+Write-Host "Atalho criado em: $shortcutPath"

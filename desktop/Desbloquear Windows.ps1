@@ -1,14 +1,7 @@
-# Remove a marca de arquivo baixado da internet (Mark-of-the-Web) na pasta extraida
-$root = Split-Path -Parent $MyInvocation.MyCommand.Path
-Write-Host "Desbloqueando arquivos do ENEM IA PRO em: $root" -ForegroundColor Cyan
-Get-ChildItem -Path $root -Recurse -File | ForEach-Object {
-    try { Unblock-File -Path $_.FullName -ErrorAction SilentlyContinue } catch {}
+$root = Split-Path -Parent $PSScriptRoot
+if (-not (Test-Path (Join-Path $root "enem_app_native.py"))) { $root = $PSScriptRoot }
+Get-ChildItem -Path $root -Recurse -Force -ErrorAction SilentlyContinue | ForEach-Object {
+  try { Unblock-File -Path $_.FullName -ErrorAction SilentlyContinue } catch {}
+  try { Remove-Item -Path ($_.FullName + ":Zone.Identifier") -Force -ErrorAction SilentlyContinue } catch {}
 }
-$parent = Split-Path -Parent $root
-if (Test-Path (Join-Path $parent "app.py")) {
-    Get-ChildItem -Path $parent -Recurse -File | ForEach-Object {
-        try { Unblock-File -Path $_.FullName -ErrorAction SilentlyContinue } catch {}
-    }
-}
-Write-Host "Concluido! Se o Windows 11 Smart App Control ainda bloquear o .exe por falta de certificado pago, execute 'Iniciar ENEM IA PRO.bat'." -ForegroundColor Green
-Pause
+Write-Host "Arquivos desbloqueados em: $root"

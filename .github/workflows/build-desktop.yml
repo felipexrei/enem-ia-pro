@@ -1,0 +1,86 @@
+name: "Beta 2.2 Computadores"
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "desktop/**"
+      - "enem_app_native.py"
+      - ".github/workflows/build-desktop.yml"
+
+jobs:
+  build-windows-exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Instalar dependencias e PyInstaller
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt pyinstaller
+      - name: Gerar ENEM_IA_PRO.exe
+        env:
+          KIVY_GL_BACKEND: "angle_sdl2"
+          KIVY_HEADLESS: "1"
+        run: |
+          python -m PyInstaller --noconfirm --clean desktop/ENEM_IA_PRO.spec
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ENEM-IA-PRO-Windows
+          path: dist/ENEM_IA_PRO
+
+  build-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Gerar pacote Linux
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb libgl1 libegl1 libxkbcommon0 libsdl2-2.0-0 libsdl2-image-2.0-0 libsdl2-mixer-2.0-0 libsdl2-ttf-2.0-0
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt pyinstaller
+          xvfb-run -a python -m PyInstaller --noconfirm --onedir --name "ENEM_IA_PRO_Linux" --hidden-import=db --hidden-import=enem_core --add-data "static:static" enem_app_native.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ENEM-IA-PRO-Linux
+          path: dist/ENEM_IA_PRO_Linux
+
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Gerar app macOS
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt pyinstaller
+          mkdir -p build_icon.iconset
+          sips -z 128 128 static/icon.png --out build_icon.iconset/icon_128x128.png
+          sips -z 256 256 static/icon.png --out build_icon.iconset/icon_256x256.png
+          iconutil -c icns build_icon.iconset -o build_icon.icns
+          python -m PyInstaller --noconfirm --windowed --icon="build_icon.icns" --name "ENEM_IA_PRO" --hidden-import=db --hidden-import=enem_core --add-data "static:static" enem_app_native.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ENEM-IA-PRO-macOS
+          path: dist/ENEM_IA_PRO.app
+
+      - name: Empacotar instalador final separado
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "dist\Instalador_Final" | Out-Null
+          if (Test-Path "desktop\ENEM_IA_PRO_Setup.exe") {
+            Copy-Item -Force "desktop\ENEM_IA_PRO_Setup.exe" "dist\Instalador_Final\"
+          }
+          Compress-Archive -Path "dist\ENEM_IA_PRO\*" -DestinationPath "dist\Instalador_Final\ENEM_IA_PRO_Portatil.zip" -Force
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ENEM-IA-PRO-Setup
+          path: dist/Instalador_Final
