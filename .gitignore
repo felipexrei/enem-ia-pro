@@ -9,6 +9,8 @@ enem_ia_pro.db
 dist/
 build/
 *.spec
+!desktop/ENEM_IA_PRO.spec
+!mobile/android/buildozer.spec
 mobile_build/
 mobile_ios_build/
 build_icon.iconset/
