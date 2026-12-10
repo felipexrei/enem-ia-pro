@@ -15,8 +15,7 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 
-def db.init_db()
-ensure_dependencies():
+def ensure_dependencies():
     for pkg, mod in [("edge-tts", "edge_tts"), ("gTTS", "gtts"), ("pypdf", "pypdf")]:
         try:
             __import__(mod)
@@ -602,6 +601,8 @@ def run_server():
         except KeyboardInterrupt:
             server.shutdown()
 
+
+db.init_db()
 
 if __name__ == "__main__":
     run_server()

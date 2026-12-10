@@ -1,8 +1,15 @@
 __pycache__/
 *.pyc
+*.pyo
 .enem_secrets.json
 .enem_data.json
+.enem_consents.json
+enem_ia_pro.db
+*.db
 dist/
 build/
 *.spec
-.enem_consents.json
+mobile_build/
+mobile_ios_build/
+build_icon.iconset/
+build_icon.icns

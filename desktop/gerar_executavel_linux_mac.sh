@@ -1,7 +1,10 @@
-#!/usr/bin/env bash
+#!/bin/bash
 set -e
 cd "$(dirname "$0")/.."
-python3 -m pip install --upgrade pip
 python3 -m pip install -r requirements.txt pyinstaller
-python3 -m PyInstaller --noconfirm --onefile --windowed --icon="static/icon.png" --name "ENEM_IA_PRO" --add-data "static:static" app.py
-echo "Concluido! Binario gerado em dist/ENEM_IA_PRO"
+if [ "$(uname)" = "Darwin" ]; then
+  python3 -m PyInstaller --noconfirm --windowed --name "ENEM_IA_PRO" --hidden-import=db --hidden-import=enem_core --add-data "static:static" app.py
+else
+  python3 -m PyInstaller --noconfirm --onedir --name "ENEM_IA_PRO_Linux" --hidden-import=db --hidden-import=enem_core --add-data "static:static" app.py
+fi
+echo "Build concluido em dist/"
