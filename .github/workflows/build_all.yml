@@ -1,0 +1,156 @@
+name: "ENEM IA PRO Beta 2.2 - Build Computador e Mobile"
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+jobs:
+  build-windows-exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Instalar dependencias e PyInstaller
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+      - name: Gerar ENEM_IA_PRO.exe (onedir + version-info)
+        run: |
+          pyinstaller --noconfirm --onedir --windowed --icon="static/icon.ico" --version-file="desktop/version_info.txt" --name "ENEM_IA_PRO" --add-data "static;static" app.py
+      - name: Assinar digitalmente (opcional se certificado configurado)
+        if: ${{ env.WINDOWS_CERT_PFX != '' }}
+        env:
+          WINDOWS_CERT_PFX: ${{ secrets.WINDOWS_CERT_PFX }}
+          WINDOWS_CERT_PASS: ${{ secrets.WINDOWS_CERT_PASS }}
+        shell: pwsh
+        run: |
+          $certBytes = [Convert]::FromBase64String($env:WINDOWS_CERT_PFX)
+          $certPath = "$env:TEMP\cert.pfx"
+          [IO.File]::WriteAllBytes($certPath, $certBytes)
+          $signtool = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\*\x64\signtool.exe" | Select-Object -First 1
+          if ($signtool) {
+            & $signtool.FullName sign /f $certPath /p $env:WINDOWS_CERT_PASS /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 "dist\ENEM_IA_PRO\ENEM_IA_PRO.exe"
+          }
+          Remove-Item $certPath -Force -ErrorAction SilentlyContinue
+      - name: Montar pacote completo Windows (compativel com Smart App Control)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "dist\ENEM_IA_PRO_Windows" | Out-Null
+          Copy-Item -Recurse -Force "dist\ENEM_IA_PRO" "dist\ENEM_IA_PRO_Windows\ENEM_IA_PRO"
+          Copy-Item -Force "desktop\Iniciar ENEM IA PRO.bat" "dist\ENEM_IA_PRO_Windows\"
+          Copy-Item -Force "desktop\Desbloquear Windows.ps1" "dist\ENEM_IA_PRO_Windows\"
+          Copy-Item -Force "desktop\Instalar Atalho Windows.ps1" "dist\ENEM_IA_PRO_Windows\"
+          Copy-Item -Force "app.py","enem_core.py","db.py","requirements.txt" "dist\ENEM_IA_PRO_Windows\"
+          Copy-Item -Recurse -Force "static" "dist\ENEM_IA_PRO_Windows\static"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Computador-Windows-EXE
+          path: dist/ENEM_IA_PRO_Windows
+
+  build-linux:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Instalar dependencias e PyInstaller
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+      - name: Gerar pacote Linux
+        run: |
+          pyinstaller --noconfirm --onefile --name "ENEM_IA_PRO_Linux" --add-data "static:static" app.py
+          mkdir -p dist/ENEM_IA_PRO_Linux_Pkg
+          cp dist/ENEM_IA_PRO_Linux dist/ENEM_IA_PRO_Linux_Pkg/
+          cp desktop/ENEM_IA_PRO.desktop dist/ENEM_IA_PRO_Linux_Pkg/
+          cp app.py enem_core.py db.py requirements.txt dist/ENEM_IA_PRO_Linux_Pkg/
+          cp -r static dist/ENEM_IA_PRO_Linux_Pkg/
+          chmod +x dist/ENEM_IA_PRO_Linux_Pkg/ENEM_IA_PRO_Linux
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Computador-Linux
+          path: dist/ENEM_IA_PRO_Linux_Pkg
+
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Instalar dependencias e PyInstaller
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+      - name: Gerar app macOS
+        run: |
+          pyinstaller --noconfirm --windowed --icon="static/icon.png" --name "ENEM_IA_PRO" --add-data "static:static" app.py
+          mkdir -p dist/ENEM_IA_PRO_macOS_Pkg
+          cp -R dist/ENEM_IA_PRO.app dist/ENEM_IA_PRO_macOS_Pkg/
+          cp desktop/Iniciar_ENEM_IA_PRO_Mac.command dist/ENEM_IA_PRO_macOS_Pkg/
+          chmod +x dist/ENEM_IA_PRO_macOS_Pkg/Iniciar_ENEM_IA_PRO_Mac.command
+          cp app.py enem_core.py db.py requirements.txt dist/ENEM_IA_PRO_macOS_Pkg/
+          cp -r static dist/ENEM_IA_PRO_macOS_Pkg/
+          ditto -c -k --keepParent dist/ENEM_IA_PRO_macOS_Pkg dist/ENEM_IA_PRO_macOS.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Computador-macOS
+          path: dist/ENEM_IA_PRO_macOS.zip
+
+  build-android-apk:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+      - name: Preparar Capacitor Android
+        run: |
+          mkdir -p mobile_build/www
+          cp -r static/* mobile_build/www/
+          cd mobile_build
+          npm init -y
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npx cap init "ENEM IA PRO" "org.enemiapro.app" --web-dir=www
+          npx cap add android
+          for dir in android/app/src/main/res/mipmap-*; do
+            [ -d "$dir" ] && cp ../static/icon.png "$dir/ic_launcher.png" && cp ../static/icon.png "$dir/ic_launcher_round.png" || true
+          done
+      - name: Compilar APK com Gradle
+        working-directory: mobile_build/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Mobile-Android-APK
+          path: mobile_build/android/app/build/outputs/apk/debug/app-debug.apk
+
+  build-ios-project:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Preparar Projeto Capacitor iOS (Xcode)
+        run: |
+          mkdir -p mobile_ios_build/www
+          cp -r static/* mobile_ios_build/www/
+          cd mobile_ios_build
+          npm init -y
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/ios@6
+          npx cap init "ENEM IA PRO" "org.enemiapro.app" --web-dir=www
+          npx cap add ios
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Mobile-iOS-Xcode
+          path: mobile_ios_build/ios

@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.enem_secrets.json
+.enem_data.json
+dist/
+build/
+*.spec
+.enem_consents.json

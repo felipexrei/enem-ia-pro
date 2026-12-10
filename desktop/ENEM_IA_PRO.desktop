@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=ENEM IA PRO
+Comment=ENEM IA PRO Beta 2.2 - Simulador, Redacao e Professor IA
+Exec=sh -c 'cd "$(dirname "%k")" && (./ENEM_IA_PRO_Linux || python3 app.py)'
+Icon=static/icon.png
+Terminal=false
+Categories=Education;

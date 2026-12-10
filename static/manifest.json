@@ -1,0 +1,21 @@
+{
+  "name": "ENEM IA PRO — Simulado, Correção & Redação",
+  "short_name": "ENEM IA PRO Beta 2.2",
+  "description": "Aplicativo para correção de provas do ENEM (A, B, C, D), análise de fotos e PDFs, corretor de redação matriz INEP, Professor IA e voz neural em português.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#f43f5e",
+  "categories": [
+    "education",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "/icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
