@@ -1,4 +1,4 @@
-name: "ENEM IA PRO Beta 2.2 - Build Computador e Mobile"
+name: "Beta 2.2"
 
 on:
   push:
@@ -31,9 +31,12 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt pyinstaller
-      - name: Gerar ENEM_IA_PRO.exe via spec otimizado (SDL2/GLEW + icone + version-info)
+      - name: Gerar ENEM_IA_PRO.exe via spec otimizado (ANGLE/SDL2 + icone + version-info)
+        env:
+          KIVY_GL_BACKEND: "angle_sdl2"
+          KIVY_HEADLESS: "1"
         run: |
-          python -m PyInstaller --noconfirm desktop/ENEM_IA_PRO.spec
+          python -m PyInstaller --noconfirm --clean desktop/ENEM_IA_PRO.spec
       - name: Montar pacote completo Windows e Instalador Setup.exe
         shell: pwsh
         run: |
@@ -194,6 +197,10 @@ jobs:
           ls -la buildozer.spec
           cp ../../enem_core.py ../../db.py .
           cp ../../static/icon.png icon.png
+          SDK_DIR="$HOME/.buildozer/android/platform/android-sdk"
+          if [ -x "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" ]; then
+            yes | "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_DIR" "platforms;android-33" "build-tools;33.0.2" "platform-tools" || true
+          fi
           buildozer -v android debug
           APK_FILE=$(ls -1 bin/*.apk | head -n 1)
           cp "$APK_FILE" "bin/ENEM IA PRO.apk"

@@ -26,3 +26,6 @@ python app.py
 python -m py_compile db.py enem_core.py app.py tests/test_suite.py
 python tests/test_suite.py
 ```
+
+## Atualizações
+Veja o resumo completo das mudanças em [ATUALIZACOES.md](ATUALIZACOES.md).
